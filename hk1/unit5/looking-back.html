@@ -241,7 +241,7 @@ let CONNECTED = false;
 window.__bridgeInit = function () { CONNECTED = true; statusEl.textContent = "✅ Connected: your scores are sent to your teacher automatically. · Điểm của em được gửi cho cô."; statusEl.className = "status ok"; };
 setTimeout(function () {   // báo rõ tình trạng nối web, không để dòng "practice" gây hiểu nhầm
   if (CONNECTED) return;
-  if (!window.__bridgeEmbedded) { statusEl.textContent = "⚠️ You opened this page outside the website: scores are NOT sent to your teacher. Open it from My Assignments. · Em đang mở ngoài web nên điểm KHÔNG về cô. Hãy vào web → My Assignments để làm."; statusEl.className = "status bad"; }
+  if (!window.__bridgeEmbedded) { statusEl.textContent = "📝 Free practice: your score shows on this page so you can see how far you have got. It is not sent to your teacher. · Em đang luyện tập tự do: điểm hiện ngay trên trang để em biết mình làm được đến đâu, và không gửi cho cô."; statusEl.className = "status"; }
   else { statusEl.textContent = "⏳ Still connecting… If this stays, reload the page (Cmd+Shift+R). · Đang nối với web, nếu vẫn thế hãy tải lại trang."; statusEl.className = "status"; if (window.__bridgePostReady) window.__bridgePostReady(); }
 }, 5000);
 const LEARN = !L.noRetry && L.scoring !== "raw";   // điểm lesson = 20% xem bài (ST) + 80% Check-up (CK); các nhiệm vụ khác ghi 0/0 (vẫn lưu điểm thật trong "answers")
@@ -249,7 +249,7 @@ function report(task, score, max, answers, wrong) {
   if (LEARN) { if (task === "CK") { score = Math.round(score / max * 800) / 100; max = 8; } else if (task !== "ST") { answers = score + "/" + max + (answers ? " | " + answers : ""); score = 0; max = 0; } }
   else if (max > 0) { score = Math.round(score / max * 1000) / 100; max = 10; }   // mọi điểm về thang 10, có số lẻ (2 chữ số)
   if (typeof window.__bridgeSend === "function") window.__bridgeSend({ taskId: task, level: "", score, max, seconds: Math.round((Date.now() - T0) / 1000), answers: answers || "", wrong: wrong || "" }, statusEl);
-  else { statusEl.textContent = "⚠️ Page opened outside the website: " + task + " score " + score + "/" + max + " is shown here only and is NOT sent to your teacher. · Điểm chỉ hiện ở đây, không về cô."; statusEl.className = "status bad"; }
+  else { statusEl.textContent = "📝 Free practice: your " + task + " score is " + score + "/" + max + ". It is shown here only and is not sent to your teacher. · Điểm chỉ hiện ở đây, không gửi cho cô."; statusEl.className = "status"; }
 }
 
 /* ---------- nhận điểm từ trang Speaking/Writing nhúng trong bài (cùng nguồn gốc) ---------- */
