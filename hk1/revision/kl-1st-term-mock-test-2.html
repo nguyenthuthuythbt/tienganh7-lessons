@@ -1134,32 +1134,75 @@ function initStatic() {
   coverTitle($('wTitle'), META.title || 'XƯỞNG GỐM KIẾN THỨC');
   $('wLead').textContent = META.lead || 'Craft your virtual masterpiece vase by solving ' + QUESTIONS.length + ' English questions across ' + LEVELS.length + ' levels!';
   $('foot').textContent = (META.brand || 'Knowledge Pottery Workshop') + ' © ' + (META.subtitle || '');
-  $('glz').innerHTML = [['#D97706', 'Terracotta Gold'], ['#2563EB', 'Cobalt Blue'], ['#059669', 'Jade Green'], ['#DC2626', 'Crimson Red']].map(c => '<button style="background:' + c[0] + '" title="' + c[1] + '" data-c="' + c[0] + '"></button>').join('');
-  $('glz').querySelectorAll('button').forEach(b => b.onclick = () => { S.glaze = b.dataset.c; drawWheel(); });
   if (META.askStudentInfo === false) $('reg').classList.add('hidden');
 }
 
 /* ---- pottery canvas ---- */
+/* Mỗi ván bốc ngẫu nhiên kiểu bình + màu men + hoa văn (cô yêu cầu 23/12) cho học sinh đỡ chán.
+   r = [[độ cao 0..1, bán kính 0..1], ...]; tall = hệ số chiều cao; ear = có quai. */
+const SHAPES = [
+  { r: [[0, .42], [.3, .72], [.55, .66], [.8, .34], [1, .46]] },                                              // lọ hoa
+  { r: [[0, .45], [.2, .75], [.45, .84], [.7, .66], [.86, .4], [1, .48]] },                                   // chum bụng tròn
+  { r: [[0, .46], [.3, .56], [.52, .42], [.68, .17], [.9, .16], [1, .24]] },                                  // bình cổ cao
+  { r: [[0, .22], [.2, .46], [.52, .72], [.72, .58], [.85, .24], [1, .38]], ear: [.62, .9] },                 // bình hai quai
+  { r: [[0, .5], [.1, .28], [.38, .34], [.68, .48], [.88, .62], [1, .84]] },                                  // bình loa kèn
+  { r: [[0, .4], [.2, .72], [.38, .52], [.52, .24], [.68, .46], [.8, .36], [.92, .15], [1, .2]] },            // hồ lô
+  { r: [[0, .34], [.22, .66], [.55, .82], [.82, .86], [1, .92]], tall: .62 },                                 // bát gốm
+  { r: [[0, .36], [.1, .24], [.38, .58], [.66, .76], [.82, .44], [.91, .46], [1, .58]], ear: [.58, .84] },    // đỉnh cổ
+  { r: [[0, .52], [.15, .58], [.5, .5], [.8, .56], [.92, .4], [1, .46]] },                                    // ống đứng
+  { r: [[0, .34], [.18, .74], [.38, .86], [.6, .62], [.74, .24], [.9, .2], [1, .34]], ear: [.46, .82] }       // ấm tròn
+];
+const GLAZES = [['#D97706', 'Terracotta Gold'], ['#2563EB', 'Cobalt Blue'], ['#059669', 'Jade Green'], ['#DC2626', 'Crimson Red'], ['#7C3AED', 'Violet'], ['#DB2777', 'Lotus Pink'], ['#0891B2', 'Turquoise'], ['#CA8A04', 'Amber Yellow'], ['#475569', 'Slate Grey'], ['#9A3412', 'Brick Brown']];
+const PATTERNS = ['rings', 'waves', 'dots', 'zigzag', 'leaves'];
+const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+let lastShape = -1;
+function newPot() {
+  let last = lastShape; try { if (last < 0) last = +(localStorage.getItem('potShape') || -1); } catch (e) { }
+  let k; do k = Math.floor(Math.random() * SHAPES.length); while (k === last);
+  lastShape = k; try { localStorage.setItem('potShape', k); } catch (e) { }
+  const six = mix(GLAZES).slice(0, 6);
+  S.shape = k; S.pattern = PATTERNS[Math.floor(Math.random() * PATTERNS.length)]; S.glaze = six[0][0];
+  $('glz').innerHTML = six.map(c => '<button style="background:' + c[0] + '" title="' + c[1] + '" data-c="' + c[0] + '"></button>').join('');
+  $('glz').querySelectorAll('button').forEach(b => b.onclick = () => { S.glaze = b.dataset.c; drawWheel(); });
+}
 let angle = 0, rafId = null, dragging = false;
-function profile(h, w, bulge) { // returns [[halfWidth, y]...] from base to rim (y up = 0..1)
-  const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; const belly = Math.sin(Math.PI * Math.min(1, t * 0.95 + 0.04)); const neck = t > 0.75 ? 1 - (t - 0.75) * 1.4 * (1.5 - w) : 1; pts.push([(0.32 + 0.38 * w * belly * bulge) * Math.max(0.35, neck), t * h]); } return pts;
+function radiusAt(r, t) { // nội suy mượt (Catmull-Rom) giữa các điểm của kiểu bình
+  let i = 0; while (i < r.length - 2 && t > r[i + 1][0]) i++;
+  const p0 = r[Math.max(0, i - 1)][1], p1 = r[i][1], p2 = r[i + 1][1], p3 = r[Math.min(r.length - 1, i + 2)][1], u = Math.max(0, Math.min(1, (t - r[i][0]) / (r[i + 1][0] - r[i][0])));
+  return .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
+}
+function profile(h, w, bulge, shape) { // returns [[halfWidth, y]...] from base to rim (y up = 0..1)
+  const sh = SHAPES[shape] || SHAPES[0], wide = .78 + .4 * (w - .5), pts = [];
+  for (let i = 0; i <= 48; i++) { const t = i / 48; pts.push([Math.max(.1, Math.min(.95, radiusAt(sh.r, t) * wide * (1 + (bulge - 1) * Math.sin(Math.PI * t)))), t * h * (sh.tall || 1)]); }
+  return pts;
 }
 function drawVase(ctx, W, H, o) {
   ctx.clearRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, W * .7); g.addColorStop(0, '#1c1917'); g.addColorStop(1, '#0c0a09'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const baseY = H * .86, maxH = H * .66;
   ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.ellipse(W / 2, baseY + 10, W * .36, 12, 0, 0, 7); ctx.fill(); // wheel
-  const pts = profile(o.h, o.w, o.bulge).map(p => [p[0] * W * .5, baseY - p[1] * maxH]);
+  const sh = SHAPES[o.shape] || SHAPES[0];
+  const pts = profile(o.h, o.w, o.bulge, o.shape).map(p => [p[0] * W * .5, baseY - p[1] * maxH]);
+  if (sh.ear) { ctx.strokeStyle = shade(o.glaze, -20); ctx.lineWidth = W * .028; ctx.lineCap = 'round'; const a = pts[Math.round(sh.ear[0] * 48)], b = pts[Math.round(sh.ear[1] * 48)], out = Math.max(a[0], b[0]) + W * .1; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(W / 2 + d * a[0] * .96, a[1]); ctx.bezierCurveTo(W / 2 + d * out, a[1] - W * .01, W / 2 + d * out, b[1] - W * .02, W / 2 + d * b[0] * .96, b[1]); ctx.stroke(); }); ctx.lineWidth = 1; }
   ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(W / 2 - p[0], p[1]) : ctx.moveTo(W / 2 - p[0], p[1]));
   for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(W / 2 + pts[i][0], pts[i][1]); ctx.closePath();
   const gr = ctx.createLinearGradient(W * .2, 0, W * .8, 0); gr.addColorStop(0, shade(o.glaze, -35)); gr.addColorStop(.45, o.glaze); gr.addColorStop(.6, shade(o.glaze, 35)); gr.addColorStop(1, shade(o.glaze, -45));
   ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.stroke();
-  const bands = Math.min(6, o.deco); ctx.strokeStyle = 'rgba(254,243,199,.75)'; ctx.lineWidth = 2;
-  for (let b = 0; b < bands; b++) { const k = Math.floor((b + 1) * pts.length / (bands + 2)); const p = pts[k]; ctx.beginPath(); ctx.ellipse(W / 2, p[1], p[0], 5, 0, 0, Math.PI); ctx.stroke(); }
+  // miệng bình
+  const rim = pts[pts.length - 1]; ctx.fillStyle = shade(o.glaze, -55); ctx.beginPath(); ctx.ellipse(W / 2, rim[1], rim[0], Math.max(3, rim[0] * .14), 0, 0, 7); ctx.fill(); ctx.strokeStyle = shade(o.glaze, 45); ctx.lineWidth = 2; ctx.stroke();
+  // hoa văn: mỗi câu đúng thêm một dải
+  const bands = Math.min(6, o.deco); ctx.strokeStyle = ctx.fillStyle = 'rgba(254,243,199,.8)'; ctx.lineWidth = 2;
+  for (let b = 0; b < bands; b++) {
+    const p = pts[Math.floor((b + 1) * pts.length / (bands + 2))], rx = p[0], y = p[1], at = k => { const a = Math.PI * k / 12; return [W / 2 - rx * Math.cos(a), y + 5 * Math.sin(a)]; };
+    if (o.pattern === 'dots') { for (let k = 1; k < 12; k++) { const q = at(k); ctx.beginPath(); ctx.arc(q[0], q[1], 2.6, 0, 7); ctx.fill(); } }
+    else if (o.pattern === 'leaves') { for (let k = 1; k < 12; k += 2) { const q = at(k); [-.6, .6].forEach(r => { ctx.beginPath(); ctx.ellipse(q[0] + r * 5, q[1], 6, 2.4, r, 0, 7); ctx.fill(); }); } }
+    else if (o.pattern === 'zigzag' || o.pattern === 'waves') { ctx.beginPath(); ctx.moveTo(...at(0)); for (let k = 1; k <= 12; k++) { const q = at(k), dy = k % 2 ? -5 : 5; if (o.pattern === 'zigzag') ctx.lineTo(q[0], q[1] + dy); else { const m = at(k - .5); ctx.quadraticCurveTo(m[0], m[1] + dy * 1.6, q[0], q[1]); } } ctx.stroke(); }
+    else { ctx.beginPath(); ctx.ellipse(W / 2, y, rx, 5, 0, 0, Math.PI); ctx.stroke(); }
+  }
   if (o.spin !== undefined) { ctx.strokeStyle = 'rgba(255,255,255,.12)'; const x = W / 2 + Math.sin(o.spin) * (pts[Math.floor(pts.length / 3)][0] * .8); ctx.beginPath(); ctx.moveTo(x, pts[2][1]); ctx.lineTo(x, pts[pts.length - 2][1]); ctx.stroke(); }
 }
 function shade(hex, a) { const n = parseInt(hex.slice(1), 16); const c = v => Math.max(0, Math.min(255, v + a)); return 'rgb(' + c(n >> 16) + ',' + c((n >> 8) & 255) + ',' + c(n & 255) + ')'; }
-function drawWheel() { const c = $('cv'), x = c.getContext('2d'); x.setTransform(c.width / 300, 0, 0, c.width / 300, 0, 0); drawVase(x, 300, 300, { h: S.h, w: S.w, bulge: S.bulge, glaze: S.glaze, deco: S.deco, spin: angle }); }
+function drawWheel() { const c = $('cv'), x = c.getContext('2d'); x.setTransform(c.width / 300, 0, 0, c.width / 300, 0, 0); drawVase(x, 300, 300, { h: S.h, w: S.w, bulge: S.bulge, glaze: S.glaze, deco: S.deco, shape: S.shape, pattern: S.pattern, spin: angle }); }
 function loop() { angle += 0.04; drawWheel(); rafId = requestAnimationFrame(loop); }
 function pt(e) { const r = $('cv').getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) / r.width, y: (t.clientY - r.top) / r.height }; }
 function drag(e) { if (!dragging) return; e.preventDefault(); const p = pt(e); S.bulge = Math.max(.6, Math.min(1.4, .6 + Math.abs(p.x - .5) * 3.2)); $('tip').style.opacity = 0; }
@@ -1175,7 +1218,7 @@ const N = QUESTIONS.length;
 const TOTAL = Math.round((META.totalMinutes || 45) * 60);
 const answeredCount = () => Object.keys(S.ans).length;
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2600); }
-function reset() { Object.assign(S, { cur: 0, score: 0, combo: 0, maxCombo: 0, right: 0, h: .2, w: .5, bulge: 1, deco: 0, p5050: 1, pTime: 1, p2x: 1, x2idx: -1, ans: {}, skipped: new Set(), optsBy: {}, elim: {}, t: TOTAL, t0: Date.now() }); order = LEVELS.flatMap(l => questionsOfLevel(l.id)); }
+function reset() { Object.assign(S, { cur: 0, score: 0, combo: 0, maxCombo: 0, right: 0, h: .45, w: .5, bulge: 1, deco: 0, p5050: 1, pTime: 1, p2x: 1, x2idx: -1, ans: {}, skipped: new Set(), optsBy: {}, elim: {}, t: TOTAL, t0: Date.now() }); order = LEVELS.flatMap(l => questionsOfLevel(l.id)); newPot(); }
 function initRules() { $('rules').innerHTML = '📝 <b>Test rules:</b> ' + N + ' questions • ' + Math.round(TOTAL / 60) + ' minutes in total. Do the questions in <b>any order</b> – use the navigator or <b>Skip ↷</b> and come back later. Once you choose an answer it is <b>locked</b>; questions you have not answered can still be answered until you submit or time runs out. 🔒 Switching to another tab/window or copying text is recorded and reported to your teacher.' + draftRule(); }
 
 function startGame() { reset(); QTime.reset(); Guard.begin(() => finish()); Sound.init(); show('game'); if (!rafId) loop(); navBuild(); $('btnSubmit').classList.remove('pulse'); const had = Draft.load(S); if (had) toast('💾 Mở lại bài đang làm dở: đã làm ' + had + '/' + N + ' câu.'); startClock(); renderQ(); QTime.show(S.cur); }
@@ -1229,7 +1272,7 @@ function pick(oi) {
   if (ok) {
     Sound.correct(); pts = 100 + S.combo * 20; if (S.x2idx === i) pts *= 2;
     S.score += pts; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.right++;
-    S.h = Math.min(1, S.h + .8 / N); S.w = Math.min(1, S.w + .5 / N); S.deco++;
+    S.h = Math.min(1, S.h + .55 / N); S.w = Math.min(1, S.w + .5 / N); S.deco++;
   } else { Sound.wrong(); S.combo = 0; }
   S.ans[i] = { pick: oi, ok, pts }; S.skipped.delete(i); QTime.answered(i);
   markAnswered(i); $('btnSkip').textContent = 'Next question ➜'; header(); Draft.save(S);
@@ -1256,7 +1299,7 @@ function finish() {
   order.forEach((q, i) => { const a = S.ans[i]; if (a && a.ok) return; const o = S.optsBy[i] || buildOptions(q), ci = o.findIndex(x => x.correct); missed.push({ q: q.question + (q.passage && q.highlight ? ' ' + q.highlight : ''), yours: a ? o[a.pick].text : '(not answered)', correct: o[ci].text, note: q.explanation }); });
   $('rWho').textContent = S.name ? S.name + (S.cls ? ' - ' + S.cls : '') : 'Student'; $('rSc').textContent = S.score + ' pts'; $('rTm').textContent = fmtTime(secs);
   $('rOk').textContent = S.right + ' / ' + N; $('rNo').textContent = wrong; $('rUn').textContent = un; $('rCb').textContent = 'x' + S.maxCombo; $('rAc').textContent = Math.round(S.right / N * 100) + '%';
-  drawVase($('vase').getContext('2d'), 260, 260, { h: S.h, w: S.w, bulge: S.bulge, glaze: S.glaze, deco: S.deco });
+  drawVase($('vase').getContext('2d'), 260, 260, { h: S.h, w: S.w, bulge: S.bulge, glaze: S.glaze, deco: S.deco, shape: S.shape, pattern: S.pattern });
   QTime.stop(); Report.send({ guard, qt: QTime.list(N, S.ans), score: S.score, maxCombo: S.maxCombo, right: S.right, N, un, secs, wrongList: order.map((q, i) => (S.ans[i] && S.ans[i].ok) ? null : 'Q' + (i + 1)).filter(Boolean) });
   renderReview($('rv'), missed, '🎉 A flawless masterpiece — no mistakes to review!');
 }
