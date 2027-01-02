@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LQD - 1st Mid-Semester Test – Grade 7</title>
+<style>
+:root{
+  --bg:#070b1f; --card:#101a3e; --deck:#173560;
+  --cyan:#45c8c8; --magenta:#f08a24; --gold:#ffc233; --green:#4cc98a; --red:#e8564a; --purple:#8a6bbf;
+  --text:#ffffff; --dim:#c3d3e6;
+  --pad-a:#c24e36; --pad-b:#1c7fa6; --pad-c:#8a6bbf; --pad-d:#c98512;
+  --font:'Segoe UI','Nunito',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:12px;overflow-x:hidden;
+  background-image:radial-gradient(circle at 90% 9%,#ffc233 0 46px,rgba(255,160,30,.45) 60px,transparent 170px),radial-gradient(ellipse at 50% 108%,rgba(240,138,36,.45),transparent 55%),linear-gradient(#070b1f,#14286b 45%,#0f5c78);background-attachment:fixed}
+.app{width:100%;max-width:960px;background:rgba(16,26,62,.95);border:2px solid rgba(69,200,200,.3);border-radius:28px;box-shadow:0 0 36px rgba(69,200,200,.18),0 0 24px rgba(240,138,36,.14);padding:24px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid rgba(255,255,255,.09)}
+.brand{display:flex;align-items:center;gap:14px}
+.vinyl{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#333 25%,#111 65%,#222 70%);border:3px solid var(--cyan);display:flex;align-items:center;justify-content:center;animation:spin 3s linear infinite paused}
+.vinyl::after{content:'';width:14px;height:14px;border-radius:50%;background:var(--magenta)}
+.vinyl.playing{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.title{font-size:1.8rem;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{font-size:.85rem;color:var(--dim);font-weight:600}
+.ctrls{display:flex;gap:10px;align-items:center}
+.btn-icon{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;padding:9px 16px;border-radius:14px;cursor:pointer;font-weight:700;font-size:.95rem;display:flex;gap:8px;align-items:center;transition:.2s}
+.btn-icon:hover{background:rgba(69,200,200,.22);border-color:var(--cyan);transform:translateY(-2px)}
+.eq{display:flex;align-items:flex-end;gap:4px;height:26px}
+.eq i{width:5px;height:20%;background:var(--cyan);border-radius:3px}
+.eq.on i{animation:eqb .5s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.3s}.eq i:nth-child(3){animation-delay:.15s}.eq i:nth-child(4){animation-delay:.45s}.eq i:nth-child(5){animation-delay:.25s}
+@keyframes eqb{0%{height:15%}100%{height:100%;background:var(--magenta)}}
+.screen{display:none}.screen.active{display:block}
+.start{text-align:center;padding:16px 8px}
+.badge{display:inline-block;background:rgba(69,200,200,.14);color:var(--cyan);padding:8px 20px;border-radius:20px;font-weight:800;font-size:.9rem;margin-bottom:14px;border:1px solid rgba(69,200,200,.4);text-transform:uppercase;letter-spacing:1px}
+.start h2{font-size:2.3rem;font-weight:800;margin-bottom:10px}
+.start p.lead{color:var(--dim);font-size:1.1rem;line-height:1.5;max-width:700px;margin:0 auto 24px}
+.fg{max-width:440px;margin:0 auto 18px;text-align:left}
+.fg label{display:block;margin-bottom:7px;font-weight:700;color:var(--cyan);font-size:.9rem;text-transform:uppercase;letter-spacing:.5px}
+.fg input{width:100%;padding:13px 17px;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.2);border-radius:14px;color:#fff;font-size:1.15rem;outline:none;-webkit-user-select:text;user-select:text}
+.fg input:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(69,200,200,.35)}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:24px 0;text-align:left}
+.lvl{background:rgba(255,255,255,.04);padding:13px 17px;border-radius:16px;border:1px solid rgba(255,255,255,.1)}
+.lvl:hover{border-color:var(--gold)}
+.lvl h4{color:var(--gold);font-size:1rem;margin-bottom:3px}.lvl p{color:var(--dim);font-size:.85rem}
+.btn-primary{background:linear-gradient(45deg,var(--magenta),#c24e36);color:#fff;border:0;padding:17px 46px;font-size:1.25rem;font-weight:900;border-radius:50px;cursor:pointer;box-shadow:0 0 22px rgba(240,138,36,.5);transition:.2s;text-transform:uppercase;letter-spacing:1.4px}
+.btn-primary:hover{transform:scale(1.05)}
+.btn-secondary{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:16px 36px;font-size:1.15rem;font-weight:800;border-radius:50px;cursor:pointer}
+.btn-secondary:hover{background:rgba(255,255,255,.22)}
+.deck{display:flex;align-items:center;justify-content:space-between;background:var(--deck);border:2px solid rgba(255,255,255,.12);border-radius:20px;padding:12px 20px;margin-bottom:16px;gap:12px}
+.vinyl-lg{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle,#222 20%,#111 60%,#000);border:4px solid var(--cyan);position:relative;animation:spin 2s linear infinite paused;flex-shrink:0}
+.vinyl-lg.playing{animation-play-state:running}
+.vinyl-lg::before{content:'';position:absolute;top:50%;left:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:var(--magenta);border:2px solid #fff}
+.hud{display:flex;gap:22px;flex-wrap:wrap;justify-content:space-around;flex-grow:1}
+.hs{display:flex;flex-direction:column;align-items:center}
+.hl{font-size:.72rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.hv{font-size:1.35rem;font-weight:900}.hv.c{color:var(--cyan)}.hv.g{color:var(--gold)}
+.combo{background:linear-gradient(45deg,var(--gold),#f59e42);color:#1a1200;padding:3px 14px;border-radius:20px;font-weight:900;font-size:.95rem;display:inline-block}
+.bar{height:10px;background:rgba(255,255,255,.1);border-radius:5px;margin-bottom:16px;overflow:hidden}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta));border-radius:5px;transition:width .3s}
+.pw{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
+.btn-pw{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;padding:9px 18px;border-radius:14px;cursor:pointer;font-size:.95rem;font-weight:700;transition:.2s}
+.btn-pw:hover:not(:disabled){background:rgba(255,194,51,.22);border-color:var(--gold);color:var(--gold)}
+.btn-pw:disabled{opacity:.4;cursor:not-allowed}
+.qcard{background:rgba(255,255,255,.04);border:2px solid rgba(69,200,200,.3);border-radius:22px;padding:24px;margin-bottom:22px}
+.qcard.boss{border-color:var(--gold);background:radial-gradient(circle,rgba(240,138,36,.2),rgba(16,26,62,.95));box-shadow:0 0 24px rgba(255,194,51,.3)}
+.tag{display:inline-block;background:rgba(69,200,200,.18);color:var(--cyan);font-size:.88rem;font-weight:800;padding:6px 14px;border-radius:10px;margin-bottom:12px;text-transform:uppercase;border:1px solid rgba(69,200,200,.4)}
+.ins{font-size:1.12rem;color:var(--dim);background:rgba(69,200,200,.07);border-left:4px solid var(--cyan);padding:10px 14px;border-radius:8px;margin-bottom:14px;line-height:1.45}
+.passage{max-height:210px;overflow-y:auto;background:rgba(0,0,0,.3);border-radius:14px;padding:14px 16px;font-size:1.15rem;line-height:1.6;margin-bottom:14px;color:#e8e6ff;-webkit-user-select:text;user-select:text}
+.passage mark.pmk{background:var(--gold);color:#1a1200;font-weight:800;padding:1px 7px;border-radius:6px}
+.qtext{font-size:2.3rem;font-weight:800;line-height:1.45;word-break:break-word}
+.qtext u,.plabel u{text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:5px}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+@media(max-width:680px){.pads{grid-template-columns:1fr}.qtext{font-size:1.7rem}.title{font-size:1.4rem}}
+.pad{display:flex;align-items:center;gap:16px;text-align:left;background:rgba(255,255,255,.05);border:3px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 20px;color:#fff;cursor:pointer;transition:.15s;min-height:84px}
+.pad:hover:not(.disabled){background:rgba(255,255,255,.11);transform:translateY(-3px)}
+.pad .key{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:900;flex-shrink:0;color:#fff}
+.pad.a .key{background:var(--pad-a)}.pad.b .key{background:var(--pad-b)}.pad.c .key{background:var(--pad-c)}.pad.d .key{background:var(--pad-d)}
+.plabel{font-size:1.55rem;font-weight:700;line-height:1.3}
+.pad.correct{background:rgba(74,222,128,.2)!important;border-color:var(--green)}
+.pad.wrong{background:rgba(251,113,133,.2)!important;border-color:var(--red)}
+.pad.disabled{cursor:default}.pad.eliminated{opacity:.2;pointer-events:none}
+.fb{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;font-size:1.12rem;font-weight:700;line-height:1.45}
+.fb.show{display:flex}.fb.ok{background:rgba(74,222,128,.14);border:2px solid var(--green)}.fb.no{background:rgba(251,113,133,.14);border:2px solid var(--red)}
+.fb small{font-weight:500;font-size:.95rem;display:block;margin-top:4px;color:#e8e6ff}
+.btn-next{background:linear-gradient(45deg,var(--cyan),#1c5f7e);color:#06222c;border:0;padding:12px 26px;border-radius:14px;font-size:1.1rem;font-weight:900;cursor:pointer}
+.summary{text-align:center}
+.rank{display:inline-block;font-size:1.1rem;font-weight:800;padding:8px 22px;border-radius:30px;background:rgba(255,194,51,.18);color:var(--gold);border:1px solid var(--gold);margin-bottom:12px}
+.summary h2{font-size:2.1rem;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:rgba(255,255,255,.05);border-radius:16px;padding:14px;border:1px solid rgba(255,255,255,.1)}
+.stat .l{font-size:.8rem;color:var(--dim);text-transform:uppercase;font-weight:700}.stat .v{font-size:1.9rem;font-weight:900;color:var(--cyan)}
+.review{text-align:left;background:rgba(0,0,0,.33);border-radius:18px;padding:18px;margin-bottom:22px;max-height:340px;overflow-y:auto}
+.review h3{color:var(--gold);margin-bottom:12px;font-size:1.2rem}
+.rv-item{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:1.05rem}.rv-item:last-child{border:0}
+.rv-q{font-weight:700;margin-bottom:4px}.rv-yours{color:var(--red);font-size:.95rem}.rv-correct{color:var(--green);font-weight:700;font-size:.98rem}.rv-note{color:var(--dim);font-size:.92rem;font-style:italic;margin-top:2px}.rv-perfect{color:var(--green);font-weight:800;text-align:center;padding:12px}
+.actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+u{color:#fcd34d;font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;background:rgba(252,211,77,.16);border-radius:4px;padding:0 2px}
+.evd{background:#fde047;color:#1c1400;font-weight:800;padding:1px 5px;border-radius:6px;box-shadow:0 0 0 3px rgba(253,224,71,.35)}
+.tgt-word{color:#f472b6;font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+
+:root{--nvb:rgba(255,255,255,.25);--nvbg:rgba(255,255,255,.06);--nvc:#e8e6ff;--nvdone:#1c7fa6;--nvdonec:#06222c;--nvskip:#ffc233;--nvcur:#fff}
+.navbox{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;margin-bottom:16px}
+.navh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:.85rem;color:var(--dim);margin-bottom:8px;font-weight:700}
+.lg{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin:0 4px 0 10px;border:2px solid var(--nvb);background:var(--nvbg)}.lg.done{background:var(--nvdone);border-color:var(--nvdone)}.lg.skip{border:2px dashed var(--nvskip)}
+.nvg{display:flex;flex-wrap:wrap;gap:6px}
+.nv{min-width:38px;height:38px;border-radius:10px;border:2px solid var(--nvb);background:var(--nvbg);color:var(--nvc);font-weight:800;cursor:pointer;font-family:inherit;font-size:.9rem}
+.nv:hover{border-color:var(--cyan)}.nv.done{background:var(--nvdone);color:var(--nvdonec);border-color:var(--nvdone)}.nv.skip{border-style:dashed;border-color:var(--nvskip);color:var(--nvskip)}.nv.cur{box-shadow:0 0 0 3px var(--nvcur)}
+.ctl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+.notice{display:flex;justify-content:center;background:rgba(0,0,0,.25);border-radius:14px;padding:12px;margin-bottom:12px}
+.rules{background:rgba(0,0,0,.3);border:1px dashed rgba(255,194,51,.6);border-radius:14px;padding:12px 16px;margin:0 auto 18px;max-width:700px;color:#f6e7b4;font-size:.95rem;line-height:1.5;text-align:left}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(16,26,62,.97);border:1px solid var(--gold);color:var(--gold);padding:10px 22px;border-radius:30px;font-weight:700;z-index:99;display:none}
+.btn-pw.sub{border-color:var(--magenta)}.btn-pw.pulse{animation:pulseS 1s infinite alternate}@keyframes pulseS{to{box-shadow:0 0 16px var(--magenta)}}
+.timebox.low .hv{color:var(--red)}
+.pad.locked-pick{outline:3px solid #fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="vinyl" id="topVinyl"></div>
+      <div><div class="title" id="gTitle"></div><div class="sub" id="gSub"></div></div></div>
+    <div class="ctrls">
+      <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="btn-icon" id="btnAudio"><span id="aIcon">🔊</span> <span id="aText">SOUND: ON</span></button>
+      <button class="btn-icon" id="btnHome">🏠 HOME</button>
+    </div>
+  </header>
+
+  <div id="screenStart" class="screen active"><div class="start">
+    <span class="badge" id="sBadge"></span>
+    <h2 id="sTitle"></h2>
+    <p class="lead" id="sLead"></p>
+    <form id="form">
+      <input type="hidden" id="stName"><input type="hidden" id="stClass">
+      <div class="lvls" id="lvlCards"></div>
+      <div class="rules" id="rules"></div>
+      <button class="btn-primary" type="button" id="btnStart">▶ START GAME</button>
+    </form>
+  </div></div>
+
+  <div id="screenGame" class="screen">
+    <div class="deck"><div class="vinyl-lg" id="deckVinyl"></div>
+      <div class="hud">
+        <div class="hs"><span class="hl">DJ Player</span><span class="hv c" id="hPlayer"></span></div>
+        <div class="hs"><span class="hl">Level</span><span class="hv g" id="hLevel"></span></div>
+        <div class="hs"><span class="hl">Score</span><span class="hv" id="hScore">0</span></div>
+        <div class="hs"><span class="hl">Combo</span><span class="combo" id="hCombo">x0 COMBO</span></div>
+        <div class="hs"><span class="hl">Answered</span><span class="hv" id="hAns"></span></div>
+        <div class="hs timebox" id="timeBox"><span class="hl">Time left</span><span class="hv" id="hTime"></span></div>
+      </div></div>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="pw">
+      <button class="btn-pw" id="pw5050">🎧 50:50 Scratch (<span id="c5050">1</span>)</button>
+      <button class="btn-pw" id="pwTime">⏳ +2 min (<span id="cTime">1</span>)</button>
+      <button class="btn-pw" id="pw2x">⚡ 2X Boost (<span id="c2x">1</span>)</button>
+      <button class="btn-pw sub" id="btnSubmit">📤 Submit (Nộp bài)</button>
+    </div>
+    <div class="navbox"><div class="navh"><span>🎛 Track list – jump to any question, any time</span><span><i class="lg done"></i>Answered (locked)<i class="lg skip"></i>Skipped<i class="lg"></i>Not done</span></div><div class="nvg" id="nav"></div></div>
+    <div class="qcard" id="qcard">
+      <span class="tag" id="qTag"></span>
+      <div class="ins" id="qIns"></div>
+      <div class="notice" id="qNotice" style="display:none"></div>
+      <div class="passage" id="qPassage" style="display:none"></div>
+      <div class="qtext" id="qText"></div>
+    </div>
+    <div class="pads" id="pads"></div>
+    <div class="fb" id="fb"><span id="fbText"></span></div>
+    <div class="ctl"><button class="btn-secondary" id="btnPrev">◀ Previous</button><button class="btn-next" id="btnSkip">Skip ↷</button></div>
+  </div>
+
+  <div id="screenSummary" class="screen"><div class="summary">
+    <span class="rank" id="rank"></span>
+    <h2 id="sumTitle"></h2>
+    <div class="stats">
+      <div class="stat"><div class="l">Total Score</div><div class="v" id="sScore"></div></div>
+      <div class="stat"><div class="l">Correct</div><div class="v" id="sOk"></div></div>
+      <div class="stat"><div class="l">Not answered</div><div class="v" id="sUn"></div></div>
+      <div class="stat"><div class="l">Accuracy</div><div class="v" id="sAcc"></div></div>
+      <div class="stat"><div class="l">Max Combo</div><div class="v" id="sCombo"></div></div>
+      <div class="stat"><div class="l">Time Spent</div><div class="v" id="sTime"></div></div>
+    </div>
+    <div class="review"><h3>📚 KIẾN THỨC CẦN ÔN LẠI (Knowledge to Review)</h3><div id="reviewList"></div></div>
+    <div class="actions"><button class="btn-primary" id="btnReplay">🔄 REPLAY (CHƠI LẠI)</button><button class="btn-secondary" id="btnHome2">🏠 HOME (TRANG CHỦ)</button></div>
+  </div></div>
+</div>
+
+<script type="application/json" id="game-data">{"meta": {"school": "LQD", "grade": 7, "gradeLabel": "Grade 7", "term": "GKI", "totalMinutes": 60, "levels": [{"id": 1, "name": "Level 1: Sounds & Stress & Grammar", "desc": "Questions 1-12"}, {"id": 2, "name": "Level 2: Notice & Text Order & Cloze", "desc": "Questions 13-24"}, {"id": 3, "name": "Level 3: Rewriting & Sentence Building & Signs", "desc": "Questions 25-30"}, {"id": 4, "name": "Level 4: BOSS – Reading & Missing Phrases", "desc": "Questions 31-40", "boss": true}], "lead": "LQD - 1st Mid-Semester Test – 40 questions in 60 minutes. Do the questions in any order, skip and come back!", "schoolCode": "LQD", "title": "LQD - 1st Mid-Semester Test – Grade 7", "pageTitle": "LQD - 1st Mid-Semester Test – Grade 7", "subtitle": "LQD - 1st Mid-Semester Test • Grade 7", "badge": "LQD - 1ST MID-SEMESTER TEST • GRADE 7", "reportName": "LQD - 1st Mid-Semester Test", "revision": false, "duel": "race", "shuffleOptions": true}, "questions": [{"level": 1, "tag": "PRONUNCIATION", "instruction": "Choose the letter A, B, C or D to indicate the word whose underlined part differs from the other three in pronunciation in each of the following questions.", "question": "Question 1.", "options": ["<u>f<\/u>ood", "break<u>f<\/u>ast", "<u>f<\/u>avor", "o<u>f<\/u>"], "correct": 3, "explanation": "of đọc /v/; food, breakfast, favor đọc /f/."}, {"level": 1, "tag": "PRONUNCIATION", "instruction": "Choose the letter A, B, C or D to indicate the word whose underlined part differs from the other three in pronunciation in each of the following questions.", "question": "Question 2.", "options": ["affect<u>ed<\/u>", "water<u>ed<\/u>", "clean<u>ed<\/u>", "volunteer<u>ed<\/u>"], "correct": 0, "explanation": "affected đuôi -ed đọc /ɪd/; watered, cleaned, volunteered đọc /d/."}, {"level": 1, "tag": "WORD STRESS", "instruction": "Choose the letter A, B, C or D to indicate the word that differs from the other three in the position of primary stress in each of the following questions.", "question": "Question 3.", "options": ["pimple", "avoid", "collect", "provide"], "correct": 0, "explanation": "pimple nhấn âm 1; avoid, collect, provide nhấn âm 2."}, {"level": 1, "tag": "WORD STRESS", "instruction": "Choose the letter A, B, C or D to indicate the word that differs from the other three in the position of primary stress in each of the following questions.", "question": "Question 4.", "options": ["disease", "cardboard", "tutor", "homeless"], "correct": 0, "explanation": "disease nhấn âm 2; cardboard, tutor, homeless nhấn âm 1."}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 5. My grandmother _____ gardening. She plants flowers and vegetables in the small garden behind her house.", "options": ["loves", "hates", "detests", "adore"], "correct": 0, "explanation": "Bà trồng hoa, rau → loves gardening."}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 6. Some American students _____ to tutor the children in the village during every summer.", "options": ["voluntarily", "voluntary", "volunteer", "volunteered"], "correct": 2, "explanation": "volunteer to tutor: tình nguyện dạy kèm."}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 7. Anna needed some money, _____ she took a part-time job.", "options": ["because", "and", "so", "but"], "correct": 2, "explanation": "so: nên (cần tiền nên đi làm thêm)."}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 8. Eating too much can also cause a _____.", "options": ["sore throat", "stomachache", "flu", "earache"], "correct": 1, "explanation": "Ăn quá nhiều gây đau bụng (stomachache)."}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 9. I _____ to work as a volunteer three years ago.", "options": ["started", "did started", "am starting", "starts"], "correct": 0, "explanation": "three years ago → quá khứ đơn: started."}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 10. My brother usually _____ fishing in his free time.", "options": ["go", "to go", "goes", "going"], "correct": 2, "explanation": "usually + hiện tại đơn, chủ ngữ số ít: goes."}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 11. What _____ you _____ last weekend?", "options": ["did/ went", "did/ do", "were/ do", "were/ did"], "correct": 1, "explanation": "last weekend → What did you do?"}, {"level": 1, "tag": "GRAMMAR & VOCABULARY", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 12. Diana and Anne are talking about Anne’s new blouse. <br> - Diana: “That blouse suits you perfectly, Anne.”<br> - Anne: “_____’’.", "options": ["Never mind.", "Don’t mention it.", "Thank you.", "You’re welcome."], "correct": 2, "explanation": "Đáp lại lời khen: Thank you."}, {"level": 2, "tag": "CLOZE – NOTICE", "instruction": "Read the following announcement and mark the letter A, B, C or D on your answer sheet to indicate the correct option that best fits each numbered blank from 13 to 16.", "question": "Question 13. Choose the best option for blank (13).", "options": ["ignore", "follow", "break", "forget"], "correct": 1, "explanation": "follow these rules: tuân theo quy định.", "passage": "PUBLIC TRANSPORT ANNOUNCEMENT\nWelcome to City Bus Service! To have a safe trip, please (13) _____ these rules:\nAlways have your (14) _____ ready for checking.\n(15) _____ to the announcements for important news.\nIf you (16) _____ any bags left alone, tell the staff right away.", "highlight": "(13)"}, {"level": 2, "tag": "CLOZE – NOTICE", "instruction": "Read the following announcement and mark the letter A, B, C or D on your answer sheet to indicate the correct option that best fits each numbered blank from 13 to 16.", "question": "Question 14. Choose the best option for blank (14).", "options": ["bag", "money", "ticket", "map"], "correct": 2, "explanation": "have your ticket ready: chuẩn bị sẵn vé.", "passage": "PUBLIC TRANSPORT ANNOUNCEMENT\nWelcome to City Bus Service! To have a safe trip, please (13) _____ these rules:\nAlways have your (14) _____ ready for checking.\n(15) _____ to the announcements for important news.\nIf you (16) _____ any bags left alone, tell the staff right away.", "highlight": "(14)"}, {"level": 2, "tag": "CLOZE – NOTICE", "instruction": "Read the following announcement and mark the letter A, B, C or D on your answer sheet to indicate the correct option that best fits each numbered blank from 13 to 16.", "question": "Question 15. Choose the best option for blank (15).", "options": ["Shout", "Listen", "Speak", "Turn"], "correct": 1, "explanation": "Listen to the announcements: nghe thông báo.", "passage": "PUBLIC TRANSPORT ANNOUNCEMENT\nWelcome to City Bus Service! To have a safe trip, please (13) _____ these rules:\nAlways have your (14) _____ ready for checking.\n(15) _____ to the announcements for important news.\nIf you (16) _____ any bags left alone, tell the staff right away.", "highlight": "(15)"}, {"level": 2, "tag": "CLOZE – NOTICE", "instruction": "Read the following announcement and mark the letter A, B, C or D on your answer sheet to indicate the correct option that best fits each numbered blank from 13 to 16.", "question": "Question 16. Choose the best option for blank (16).", "options": ["see", "hide", "lose", "forget"], "correct": 0, "explanation": "If you see any bags left alone: thấy túi bị bỏ quên.", "passage": "PUBLIC TRANSPORT ANNOUNCEMENT\nWelcome to City Bus Service! To have a safe trip, please (13) _____ these rules:\nAlways have your (14) _____ ready for checking.\n(15) _____ to the announcements for important news.\nIf you (16) _____ any bags left alone, tell the staff right away.", "highlight": "(16)"}, {"level": 2, "tag": "TEXT ORDER", "instruction": "Mark the letter A, B, C or D on your answer sheet to indicate the correct answer to each of the following questions from 17 to 18.", "question": "Question 17. Put the sentences (a-c) in the correct order, then fill in the blank to make a logical text.<br>Last weekend, we went on a hiking trip in the mountains. We were all excited, but things didn’t go as planned. _____<br>a. Halfway up the trail, we realized that we had forgotten to bring enough water.<br>b. We decided to turn back and head home before it got too late.<br>c. The sun was strong, and we quickly became tired and thirsty.", "options": ["a - c- b", "c - a - b", "b - a – c", "a - b – c"], "correct": 0, "explanation": "a (quên mang đủ nước) → c (nắng gắt, mệt và khát) → b (quyết định quay về)."}, {"level": 2, "tag": "ENDING SENTENCE", "instruction": "Mark the letter A, B, C or D on your answer sheet to indicate the correct answer to each of the following questions from 17 to 18.", "question": "Question 18. Choose the sentence that most appropriately ends the text (in Question 17).", "options": ["We learned the importance of being well-prepared for outdoor activities.", "Despite the setback, we enjoyed the rest of the hike.", "We stopped at a nearby shop to buy more supplies.", "The hike was challenging but worth it."], "correct": 0, "explanation": "Câu kết: rút ra bài học phải chuẩn bị kĩ."}, {"level": 2, "tag": "CLOZE PASSAGE", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 19 to 24.", "question": "Question 19. Choose the best option for blank (19).", "options": ["enjoyable", "enjoyed", "enjoying", "enjoy"], "correct": 0, "explanation": "interesting and enjoyable hobby: thú vị, vui.", "passage": "I have a very interesting and (19) _____ hobby. I make short video clips with my digital camera. It was my birthday present from my parents last year. Since then, I have made three short films. It’s great fun! I (20) _____ my friends and relatives to (21) _____ the films. I have tried to write the story for my video clips. When I have finished the script, I make copies for the “actors”. Each scene is small and they can look at the words just (22) _____ we start filming. We film at the weekend in my neighborhood, (23) _____ no one has to travel far. When the video clip is finished, I invite all the “actors” and we (24) _____ the film at my house.", "highlight": "(19)"}, {"level": 2, "tag": "CLOZE PASSAGE", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 19 to 24.", "question": "Question 20. Choose the best option for blank (20).", "options": ["started ask", "started asking", "started asked", "started to asking"], "correct": 1, "explanation": "start + V-ing: started asking.", "passage": "I have a very interesting and (19) _____ hobby. I make short video clips with my digital camera. It was my birthday present from my parents last year. Since then, I have made three short films. It’s great fun! I (20) _____ my friends and relatives to (21) _____ the films. I have tried to write the story for my video clips. When I have finished the script, I make copies for the “actors”. Each scene is small and they can look at the words just (22) _____ we start filming. We film at the weekend in my neighborhood, (23) _____ no one has to travel far. When the video clip is finished, I invite all the “actors” and we (24) _____ the film at my house.", "highlight": "(20)"}, {"level": 2, "tag": "CLOZE PASSAGE", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 19 to 24.", "question": "Question 21. Choose the best option for blank (21).", "options": ["take role in", "take part into", "take part in", "make part in"], "correct": 2, "explanation": "take part in: tham gia.", "passage": "I have a very interesting and (19) _____ hobby. I make short video clips with my digital camera. It was my birthday present from my parents last year. Since then, I have made three short films. It’s great fun! I (20) _____ my friends and relatives to (21) _____ the films. I have tried to write the story for my video clips. When I have finished the script, I make copies for the “actors”. Each scene is small and they can look at the words just (22) _____ we start filming. We film at the weekend in my neighborhood, (23) _____ no one has to travel far. When the video clip is finished, I invite all the “actors” and we (24) _____ the film at my house.", "highlight": "(21)"}, {"level": 2, "tag": "CLOZE PASSAGE", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 19 to 24.", "question": "Question 22. Choose the best option for blank (22).", "options": ["until", "after", "only", "before"], "correct": 3, "explanation": "just before we start filming: ngay trước khi quay.", "passage": "I have a very interesting and (19) _____ hobby. I make short video clips with my digital camera. It was my birthday present from my parents last year. Since then, I have made three short films. It’s great fun! I (20) _____ my friends and relatives to (21) _____ the films. I have tried to write the story for my video clips. When I have finished the script, I make copies for the “actors”. Each scene is small and they can look at the words just (22) _____ we start filming. We film at the weekend in my neighborhood, (23) _____ no one has to travel far. When the video clip is finished, I invite all the “actors” and we (24) _____ the film at my house.", "highlight": "(22)"}, {"level": 2, "tag": "CLOZE PASSAGE", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 19 to 24.", "question": "Question 23. Choose the best option for blank (23).", "options": ["so", "because", "but", "although"], "correct": 0, "explanation": "so: nên không ai phải đi xa.", "passage": "I have a very interesting and (19) _____ hobby. I make short video clips with my digital camera. It was my birthday present from my parents last year. Since then, I have made three short films. It’s great fun! I (20) _____ my friends and relatives to (21) _____ the films. I have tried to write the story for my video clips. When I have finished the script, I make copies for the “actors”. Each scene is small and they can look at the words just (22) _____ we start filming. We film at the weekend in my neighborhood, (23) _____ no one has to travel far. When the video clip is finished, I invite all the “actors” and we (24) _____ the film at my house.", "highlight": "(23)"}, {"level": 2, "tag": "CLOZE PASSAGE", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 19 to 24.", "question": "Question 24. Choose the best option for blank (24).", "options": ["watch", "watches", "watching", "watched"], "correct": 0, "explanation": "we watch the film: cùng xem phim.", "passage": "I have a very interesting and (19) _____ hobby. I make short video clips with my digital camera. It was my birthday present from my parents last year. Since then, I have made three short films. It’s great fun! I (20) _____ my friends and relatives to (21) _____ the films. I have tried to write the story for my video clips. When I have finished the script, I make copies for the “actors”. Each scene is small and they can look at the words just (22) _____ we start filming. We film at the weekend in my neighborhood, (23) _____ no one has to travel far. When the video clip is finished, I invite all the “actors” and we (24) _____ the film at my house.", "highlight": "(24)"}, {"level": 3, "tag": "CLOSEST MEANING", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the sentence that is closet in meaning to the original sentence in each of the following question.", "question": "Question 25. Peter enjoys listening to folk music.", "options": ["Peter fancies listening to folk music.", "Peter is not very fond of listening to folk music.", "Peter seldom enjoys listening to folk music.", "Peter don’t loves folk music and often plays it."], "correct": 0, "explanation": "enjoy = fancy + V-ing."}, {"level": 3, "tag": "CLOSEST MEANING", "instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the sentence that is closet in meaning to the original sentence in each of the following question.", "question": "Question 26. Why don’t we go to the mountains for the weekend?", "options": ["She suggested went to the mountains for the weekend.", "How about go to the mountains for the weekend?", "Let’s go to the mountains for the weekend.", "I think she should going to the mountains for the weekend."], "correct": 2, "explanation": "Why don't we...? = Let's..."}, {"level": 3, "tag": "SENTENCE BUILDING", "instruction": "Mark the letter A, B, C, or D on your answer to indicate the sentence that is made from the words given.", "question": "Question 27. My sister/ interested/ listen / pop music/the morning /.", "options": ["My sister is interested in listening to pop music in the morning.", "My sister is interested to listen to pop music in the morning.", "My sister interested in listening to pop music in the morning.", "My sister interested to listen to pop music in the morning."], "correct": 0, "explanation": "be interested in + V-ing; in the morning."}, {"level": 3, "tag": "SENTENCE BUILDING", "instruction": "Mark the letter A, B, C, or D on your answer to indicate the sentence that is made from the words given.", "question": "Question 28. These students/ donate/ books/ homeless children/ every year/.", "options": ["These students donates books to homeless children every year.", "These students donating books to homeless children every year.", "These students are donate books to homeless children every year.", "These students donate books to homeless children every year."], "correct": 3, "explanation": "every year → hiện tại đơn, chủ ngữ số nhiều: donate."}, {"level": 3, "tag": "SIGNS & NOTICES", "instruction": "Read the following sign or notice and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 29. What does the sign say?<br>", "options": ["You mustn’t use the horn in this area.", "There aren’t any horns in this area.", "You should use the horn only in an emergency.", "You don’t have to use the horn in this area."], "correct": 0, "explanation": "Biển cấm bóp còi.", "notice": "<div style='text-align:center'><img src='data:image/png;base64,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' style='max-width:200px;width:100%;border-radius:10px;background:#fff'><\/div>"}, {"level": 3, "tag": "SIGNS & NOTICES", "instruction": "Read the following sign or notice and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "question": "Question 30. What does the notice say?", "options": ["You can get your membership cards from the Private Rooms between 10 a.m and 2 p.m.", "Only members can visit the Private Rooms from 10 a.m to 2 p.m.", "Anyone can visit the private rooms from 10 a.m to 2 p.m.", "Membership cards are not required to use the private rooms."], "correct": 1, "explanation": "Phòng riêng chỉ mở cho hội viên từ 10 giờ đến 14 giờ.", "notice": "<div style='background:#fffbe6;color:#1b2a4a;border:5px solid #1d4ed8;border-radius:16px;padding:16px 22px;text-align:center;max-width:480px;margin:auto;font-family:Arial,sans-serif'><div style='font-size:1.5rem;font-weight:800;letter-spacing:.03em;margin-bottom:.35em'>PRIVATE ROOMS<\/div><div style='font-size:1.15rem;font-weight:600;margin:.25em 0'>Open from 10 a.m. to 2 p.m.<\/div><div style='font-size:1.15rem;font-weight:600;margin:.25em 0'>to people with membership cards only.<\/div><\/div>"}, {"level": 4, "tag": "READING COMPREHENSION", "instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions from 31 to 36.", "question": "Question 31. What do volunteers usually do to help those who are sick or old in their homes?", "options": ["They do the shopping, and repair or clean up their house.", "They tell them stories and sing dance for them.", "They cool, sew, and wash their clothes.", "They take them to basketball games."], "correct": 0, "explanation": "Họ đi chợ, sửa, dọn nhà giúp.", "passage": "Each country has many good people who take care of others. For example, some of students in the United States often spend many hours as volunteers in hospitals, orphanages or homes for the elderly. They read books to the people in these places, or they just visit them and play games with them or listen to their problems.\nOther young volunteers go and work in the homes of people who are sick or old. They paint, clean up, or repair their houses, do the shopping. For boys who don’t have fathers, there is an organization called Big Brothers. College students and other men take these boys to basketball games or on fishing trips and help them to get to know things those boys usually learn from their fathers.\nEach city has a number of clubs where boys and girls can go and play games. Some of these clubs show movies or hold short trip to the mountains, the beaches, museums, or other places of interest. Most of these clubs use a lot of students as volunteers because they are young enough to understand the problems of younger boys and girls.", "evidence": ["They paint, clean up, or repair their houses, do the shopping."]}, {"level": 4, "tag": "READING COMPREHENSION", "instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions from 31 to 36.", "question": "Question 32. Which activities are NOT available for the students at the clubs?", "options": ["playing games", "learning photography", "going to interest places", "watching films"], "correct": 1, "explanation": "Bài không nhắc học nhiếp ảnh.", "passage": "Each country has many good people who take care of others. For example, some of students in the United States often spend many hours as volunteers in hospitals, orphanages or homes for the elderly. They read books to the people in these places, or they just visit them and play games with them or listen to their problems.\nOther young volunteers go and work in the homes of people who are sick or old. They paint, clean up, or repair their houses, do the shopping. For boys who don’t have fathers, there is an organization called Big Brothers. College students and other men take these boys to basketball games or on fishing trips and help them to get to know things those boys usually learn from their fathers.\nEach city has a number of clubs where boys and girls can go and play games. Some of these clubs show movies or hold short trip to the mountains, the beaches, museums, or other places of interest. Most of these clubs use a lot of students as volunteers because they are young enough to understand the problems of younger boys and girls.", "evidence": ["Each city has a number of clubs where boys and girls can go and play games.", "Some of these clubs show movies", "hold short trip to the mountains, the beaches, museums, or other places of interest"]}, {"level": 4, "tag": "READING COMPREHENSION", "instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions from 31 to 36.", "question": "Question 33. Where don’t students often do volunteer work?", "options": ["hospitals", "orphanages", "supermarkets", "homes for the elderly"], "correct": 2, "explanation": "Bài không nhắc tình nguyện ở siêu thị.", "passage": "Each country has many good people who take care of others. For example, some of students in the United States often spend many hours as volunteers in hospitals, orphanages or homes for the elderly. They read books to the people in these places, or they just visit them and play games with them or listen to their problems.\nOther young volunteers go and work in the homes of people who are sick or old. They paint, clean up, or repair their houses, do the shopping. For boys who don’t have fathers, there is an organization called Big Brothers. College students and other men take these boys to basketball games or on fishing trips and help them to get to know things those boys usually learn from their fathers.\nEach city has a number of clubs where boys and girls can go and play games. Some of these clubs show movies or hold short trip to the mountains, the beaches, museums, or other places of interest. Most of these clubs use a lot of students as volunteers because they are young enough to understand the problems of younger boys and girls.", "evidence": ["some of students in the United States often spend many hours as volunteers in hospitals, orphanages or homes for the elderly", "Most of these clubs use a lot of students as volunteers"]}, {"level": 4, "tag": "READING COMPREHENSION", "instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions from 31 to 36.", "question": "Question 34. The phrase <span class=\"tgt-word\">take care of<\/span> in the passage is CLOSEST in meaning to _____.", "options": ["support", "disappoint", "ignore", "prevent"], "correct": 0, "explanation": "take care of = support (giúp đỡ, chăm lo).", "passage": "Each country has many good people who take care of others. For example, some of students in the United States often spend many hours as volunteers in hospitals, orphanages or homes for the elderly. They read books to the people in these places, or they just visit them and play games with them or listen to their problems.\nOther young volunteers go and work in the homes of people who are sick or old. They paint, clean up, or repair their houses, do the shopping. For boys who don’t have fathers, there is an organization called Big Brothers. College students and other men take these boys to basketball games or on fishing trips and help them to get to know things those boys usually learn from their fathers.\nEach city has a number of clubs where boys and girls can go and play games. Some of these clubs show movies or hold short trip to the mountains, the beaches, museums, or other places of interest. Most of these clubs use a lot of students as volunteers because they are young enough to understand the problems of younger boys and girls.", "evidence": ["Each country has many good people who take care of others."], "target": "take care of"}, {"level": 4, "tag": "READING COMPREHENSION", "instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions from 31 to 36.", "question": "Question 35. The word <span class=\"tgt-word\">young<\/span> in the passage is OPPOSITE in meaning to _____.", "options": ["old", "strong", "weak", "heavy"], "correct": 0, "explanation": "young (trẻ) trái nghĩa old (già).", "passage": "Each country has many good people who take care of others. For example, some of students in the United States often spend many hours as volunteers in hospitals, orphanages or homes for the elderly. They read books to the people in these places, or they just visit them and play games with them or listen to their problems.\nOther young volunteers go and work in the homes of people who are sick or old. They paint, clean up, or repair their houses, do the shopping. For boys who don’t have fathers, there is an organization called Big Brothers. College students and other men take these boys to basketball games or on fishing trips and help them to get to know things those boys usually learn from their fathers.\nEach city has a number of clubs where boys and girls can go and play games. Some of these clubs show movies or hold short trip to the mountains, the beaches, museums, or other places of interest. Most of these clubs use a lot of students as volunteers because they are young enough to understand the problems of younger boys and girls.", "evidence": ["because they are young enough to understand the problems of younger boys and girls"], "target": "young"}, {"level": 4, "tag": "READING COMPREHENSION", "instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions from 31 to 36.", "question": "Question 36. What is the main idea of the passage?", "options": ["Clubs where boys and girls can go and play games", "How young volunteers in the United States support their communities.", "Young people don’t understand the problems of younger boys and girls.", "Each country has many good people who take care of others."], "correct": 1, "explanation": "Bài nói tình nguyện viên trẻ ở Mỹ giúp cộng đồng.", "passage": "Each country has many good people who take care of others. For example, some of students in the United States often spend many hours as volunteers in hospitals, orphanages or homes for the elderly. They read books to the people in these places, or they just visit them and play games with them or listen to their problems.\nOther young volunteers go and work in the homes of people who are sick or old. They paint, clean up, or repair their houses, do the shopping. For boys who don’t have fathers, there is an organization called Big Brothers. College students and other men take these boys to basketball games or on fishing trips and help them to get to know things those boys usually learn from their fathers.\nEach city has a number of clubs where boys and girls can go and play games. Some of these clubs show movies or hold short trip to the mountains, the beaches, museums, or other places of interest. Most of these clubs use a lot of students as volunteers because they are young enough to understand the problems of younger boys and girls.", "evidence": ["Each country has many good people who take care of others."]}, {"level": 4, "tag": "⚡ BOSS – MISSING PHRASES ⚡", "instruction": "Four phrases/sentences have been removed from the text below. For each question, mark the letter A, B, C or D on your answer sheet to indicate the correct option that fits each of the numbered blanks from 37 to 40 the most.", "question": "Question 37. Choose the phrase/sentence that fits blank (37).", "options": ["but it can also be done at home", "which allows them to stay active and healthy", "People can choose from different genres", "Spending time doing something fun is a great way to relax"], "correct": 1, "explanation": "Đạp xe, leo núi giúp họ năng động, khoẻ mạnh.", "passage": "People have different hobbies and ways to relax in their free time. Some enjoy outdoor activities like hiking and cycling, (37) _____. Reading books is another popular hobby because it helps people relax and learn new things. (38) _____ For example, some people love fiction, while others prefer non-fiction or magazines. Watching movies and playing games are also common pastimes. Many enjoy going to the cinema, (39) _____ In addition, some people like to play board games with friends or family. (40) _____ It is important to find a hobby that you enjoy, as it helps you feel happy and relaxed.", "highlight": "(37)", "evidence": ["Some enjoy outdoor activities like hiking and cycling"]}, {"level": 4, "tag": "⚡ BOSS – MISSING PHRASES ⚡", "instruction": "Four phrases/sentences have been removed from the text below. For each question, mark the letter A, B, C or D on your answer sheet to indicate the correct option that fits each of the numbered blanks from 37 to 40 the most.", "question": "Question 38. Choose the phrase/sentence that fits blank (38).", "options": ["but it can also be done at home", "which allows them to stay active and healthy", "People can choose from different genres", "Spending time doing something fun is a great way to relax"], "correct": 2, "explanation": "Câu sau 'For example, fiction...' → người ta chọn nhiều thể loại.", "passage": "People have different hobbies and ways to relax in their free time. Some enjoy outdoor activities like hiking and cycling, (37) _____. Reading books is another popular hobby because it helps people relax and learn new things. (38) _____ For example, some people love fiction, while others prefer non-fiction or magazines. Watching movies and playing games are also common pastimes. Many enjoy going to the cinema, (39) _____ In addition, some people like to play board games with friends or family. (40) _____ It is important to find a hobby that you enjoy, as it helps you feel happy and relaxed.", "highlight": "(38)", "evidence": ["For example, some people love fiction, while others prefer non-fiction or magazines."]}, {"level": 4, "tag": "⚡ BOSS – MISSING PHRASES ⚡", "instruction": "Four phrases/sentences have been removed from the text below. For each question, mark the letter A, B, C or D on your answer sheet to indicate the correct option that fits each of the numbered blanks from 37 to 40 the most.", "question": "Question 39. Choose the phrase/sentence that fits blank (39).", "options": ["but it can also be done at home", "which allows them to stay active and healthy", "People can choose from different genres", "Spending time doing something fun is a great way to relax"], "correct": 0, "explanation": "Thích đi rạp, nhưng cũng xem ở nhà được.", "passage": "People have different hobbies and ways to relax in their free time. Some enjoy outdoor activities like hiking and cycling, (37) _____. Reading books is another popular hobby because it helps people relax and learn new things. (38) _____ For example, some people love fiction, while others prefer non-fiction or magazines. Watching movies and playing games are also common pastimes. Many enjoy going to the cinema, (39) _____ In addition, some people like to play board games with friends or family. (40) _____ It is important to find a hobby that you enjoy, as it helps you feel happy and relaxed.", "highlight": "(39)", "evidence": ["Many enjoy going to the cinema"]}, {"level": 4, "tag": "⚡ BOSS – MISSING PHRASES ⚡", "instruction": "Four phrases/sentences have been removed from the text below. For each question, mark the letter A, B, C or D on your answer sheet to indicate the correct option that fits each of the numbered blanks from 37 to 40 the most.", "question": "Question 40. Choose the phrase/sentence that fits blank (40).", "options": ["but it can also be done at home", "which allows them to stay active and healthy", "People can choose from different genres", "Spending time doing something fun is a great way to relax"], "correct": 3, "explanation": "Kết: làm điều vui là cách thư giãn tốt.", "passage": "People have different hobbies and ways to relax in their free time. Some enjoy outdoor activities like hiking and cycling, (37) _____. Reading books is another popular hobby because it helps people relax and learn new things. (38) _____ For example, some people love fiction, while others prefer non-fiction or magazines. Watching movies and playing games are also common pastimes. Many enjoy going to the cinema, (39) _____ In addition, some people like to play board games with friends or family. (40) _____ It is important to find a hobby that you enjoy, as it helps you feel happy and relaxed.", "highlight": "(40)", "evidence": ["It is important to find a hobby that you enjoy, as it helps you feel happy and relaxed."]}]}</script>
+<script>
+/* ===== CORE ENGINE (shared by all 4 themes) — inlined by scripts/build_game.py ===== */
+const DATA = JSON.parse(document.getElementById('game-data').textContent);
+const META = DATA.meta || {};
+const QUESTIONS = DATA.questions || [];
+
+/* ---------- helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const fmtTime = (sec) => String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/* Levels: derived from meta.levels or from the "level" values in the questions */
+function getLevels() {
+  if (META.levels && META.levels.length) return META.levels;
+  const ids = [...new Set(QUESTIONS.map(q => q.level))].sort((a, b) => a - b);
+  return ids.map(id => ({ id, name: 'Level ' + id, desc: '' }));
+}
+const LEVELS = getLevels();
+const levelInfo = (id) => LEVELS.find(l => l.id === id) || { id, name: 'Level ' + id, desc: '' };
+const questionsOfLevel = (id) => QUESTIONS.filter(q => q.level === id);
+const isBossLevel = (id) => { const l = levelInfo(id); return !!l.boss || (id === LEVELS[LEVELS.length - 1].id && LEVELS.length > 1 && META.lastLevelIsBoss !== false); };
+
+/* A question's options, optionally shuffled while remembering the correct one */
+function buildOptions(q) {
+  const items = q.options.map((t, i) => ({ text: t, correct: i === q.correct }));
+  return (META.shuffleOptions && !q.noShuffle) ? shuffle(items) : items; // q.noShuffle: options referenced by letter in the passage (missing-phrase blocks)
+}
+
+/* Marks the target token (e.g. "(3)") inside a reading passage */
+function passageHtml(q, markClass) {
+  if (!q.passage) return '';
+  let html = escapeHtml(q.passage).replace(/\n/g, '<br>');
+  if (q.highlight) {
+    const re = new RegExp('(' + escapeHtml(q.highlight).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'g');
+    html = html.replace(re, '<mark class="' + (markClass || 'hl') + '">$1</mark>');
+  }
+  if (q.target) { // word under question: bold + coloured in the passage; q.targetIn = exact context sentence (e.g. "in paragraph 2")
+    const re = new RegExp('\\b(' + escapeHtml(q.target).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'g');
+    const wrap = (t) => t.replace(re, '<b class="tgt-word">$1</b>');
+    if (q.targetIn) { const ctx = escapeHtml(q.targetIn).replace(/\n/g, '<br>'), k = html.indexOf(ctx); if (k > -1) html = html.slice(0, k) + wrap(ctx) + html.slice(k + ctx.length); }
+    else html = wrap(html);
+  }
+  return html;
+}
+
+/* After an answer is revealed: highlight the evidence sentence(s) in the passage in yellow (q.evidence = string | string[]) */
+function showEvidence(q, el) {
+  if (!q.evidence || !el) return;
+  const list = Array.isArray(q.evidence) ? q.evidence : [q.evidence];
+  let first = null;
+  list.forEach(e => {
+    const re = new RegExp([...escapeHtml(e)].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(?:<[^>]*>)*'));
+    el.innerHTML = el.innerHTML.replace(re, m => '<mark class="evd">' + m + '</mark>');
+  });
+  first = el.querySelector('mark.evd');
+  if (first) setTimeout(() => first.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+}
+
+/* Rank by accuracy; ranks = [[min, label], ...] sorted descending */
+function rankFor(acc, ranks) { for (const [min, label] of ranks) if (acc >= min) return label; return ranks[ranks.length - 1][1]; }
+
+/* Knowledge-review list (shared markup; each theme styles .rv-*) */
+function renderReview(container, items, perfectText) {
+  container.innerHTML = '';
+  if (!items.length) { container.innerHTML = '<div class="rv-perfect">' + perfectText + '</div>'; return; }
+  items.forEach((it, i) => {
+    const d = document.createElement('div');
+    d.className = 'rv-item';
+    d.innerHTML = '<div class="rv-q"><b>' + (i + 1) + '.</b> ' + it.q + '</div>' +
+      (it.yours ? '<div class="rv-yours">✗ Your answer: <s>' + it.yours + '</s></div>' : '') +
+      '<div class="rv-correct">✓ Correct answer: ' + it.correct + '</div>' +
+      '<div class="rv-note">💡 ' + (it.note || '') + '</div>';
+    container.appendChild(d);
+  });
+}
+
+/* ---------- sound (Web Audio, no files needed) ---------- */
+const Sound = {
+  ctx: null, muted: false, timer: null, step: 0,
+  init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); },
+  tone(f, type, dur, vol) {
+    if (this.muted) return; this.init();
+    try {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.15));
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + (dur || 0.15));
+    } catch (e) { }
+  },
+  seq(notes, gap, type, dur, vol) { notes.forEach((f, i) => setTimeout(() => this.tone(f, type, dur, vol), i * gap)); },
+  correct() { this.seq([523.25, 659.25, 783.99], 85, 'sine', 0.2, 0.16); },
+  wrong() { this.seq([220, 165], 130, 'triangle', 0.28, 0.14); },
+  levelUp() { this.seq([440, 554.37, 659.25, 880], 100, 'triangle', 0.22, 0.14); },
+  win() { this.seq([523.25, 659.25, 783.99, 1046.5], 150, 'sine', 0.35, 0.16); },
+  click() { this.tone(700, 'sine', 0.06, 0.08); },
+  /* gentle looping background (kind: 'beat' | 'calm') – kept quiet on purpose */
+  startBgm(kind) {
+    if (this.timer || this.muted) return; this.init(); this.step = 0;
+    const calm = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 392.0, 349.23];
+    const bass = [130.81, 130.81, 164.81, 146.83];
+    if (kind === 'beat') {
+      this.timer = setInterval(() => {
+        if (this.muted) return;
+        if (this.step % 2 === 0) this.tone(85, 'sine', 0.08, 0.1);
+        this.tone(1300, 'square', 0.03, 0.012);
+        if (this.step % 4 === 0) this.tone(bass[Math.floor(this.step / 4) % 4], 'triangle', 0.2, 0.08);
+        this.step = (this.step + 1) % 16;
+      }, 240);
+    } else {
+      this.timer = setInterval(() => { if (!this.muted) this.tone(calm[this.step++ % calm.length], 'sine', 0.3, 0.03); }, 450);
+    }
+  },
+  stopBgm() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
+  toggle(kind) { this.muted = !this.muted; if (this.muted) this.stopBgm(); else this.startBgm(kind); return this.muted; }
+};
+
+
+/* ---------- Time spent per question (until the answer is chosen; time away from the page is not counted) ---------- */
+const QTime = (() => {
+  const T = { t: {}, done: {}, cur: -1, since: 0 };
+  const flush = () => { if (T.cur >= 0 && T.since && !T.done[T.cur]) T.t[T.cur] = (T.t[T.cur] || 0) + (Date.now() - T.since) / 1000; T.since = 0; };
+  T.reset = () => { T.t = {}; T.done = {}; T.cur = -1; T.since = 0; };
+  T.show = (i) => { flush(); T.cur = i; T.since = document.visibilityState === 'hidden' ? 0 : Date.now(); };
+  T.answered = (i) => { if (i === T.cur) flush(); T.done[i] = true; };
+  T.stop = () => flush();
+  T.list = (n, ans) => Array.from({ length: n }, (_, i) => ans[i] ? Math.round((T.t[i] || 0) * 10) / 10 : -1); // -1 = not answered
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else if (T.cur >= 0 && !T.done[T.cur]) T.since = Date.now(); });
+  return T;
+})();
+
+/* ---------- Anti-cheating guard (exam mode): detects leaving the page, blocks copy/paste/right-click, reports to the Sheet ---------- */
+const Guard = (() => {
+  const G = { quietUntil: 0, active: false, leaves: 0, away: 0, blocked: 0, since: 0, last: null, onLimit: null };
+  let toastEl = null, hideT = null;
+  const say = (txt) => {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99998;padding:10px 18px;border-radius:14px;background:#fef2f2;color:#991b1b;border:2px solid #fca5a5;font:700 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center'; document.body.appendChild(toastEl); }
+    toastEl.textContent = txt; toastEl.style.display = 'block'; clearTimeout(hideT); hideT = setTimeout(() => toastEl.style.display = 'none', 5000);
+  };
+  const leave = () => { if (!G.active || G.since || Date.now() < G.quietUntil) return; G.since = Date.now(); G.leaves++; };
+  const back = () => {
+    if (!G.active || !G.since || document.visibilityState !== 'visible' || !document.hasFocus()) return;
+    G.away += Math.round((Date.now() - G.since) / 1000); G.since = 0;
+    say('⚠️ Hệ thống đã ghi nhận bạn rời khỏi bài làm (lần ' + G.leaves + ', ' + fmtTime(G.away) + '). Việc này được báo cho giáo viên.');
+    if (META.maxLeaves && G.leaves >= META.maxLeaves && G.onLimit) { const f = G.onLimit; G.onLimit = null; say('⛔ Bạn đã rời khỏi bài làm quá ' + META.maxLeaves + ' lần – bài được nộp tự động.'); setTimeout(f, 1200); }
+  };
+  const block = (e, why) => { if (!G.active) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return; e.preventDefault(); G.blocked++; say('🚫 Không được sao chép / dùng chuột phải trong khi làm bài (' + why + ').'); };
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? leave() : back());
+  window.addEventListener('blur', leave); window.addEventListener('focus', () => setTimeout(back, 50));
+  ['copy', 'cut', 'paste', 'dragstart'].forEach(ev => document.addEventListener(ev, e => block(e, ev)));
+  document.addEventListener('contextmenu', e => block(e, 'chuột phải'));
+  document.addEventListener('keydown', e => {
+    if (!G.active) return; const k = e.key.toLowerCase(), m = e.ctrlKey || e.metaKey;
+    if ((m && ['c', 'x', 'v', 'a', 'p', 's', 'u'].includes(k)) || k === 'f12' || (m && e.shiftKey && ['i', 'j', 'c'].includes(k))) block(e, 'phím tắt');
+  });
+  G.mute = (ms) => { G.quietUntil = Date.now() + (ms || 1000); G.since = 0; }; // ignore blur/focus noise caused by our own confirm() dialogs
+  G.begin = (onLimit) => {
+    Object.assign(G, { active: true, leaves: 0, away: 0, blocked: 0, since: 0, last: null, onLimit: onLimit || null });
+    document.body.classList.add('guard-on');
+    if (!document.getElementById('guard-css')) { const st = document.createElement('style'); st.id = 'guard-css'; st.textContent = 'body.guard-on,body.guard-on *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}body.guard-on input,body.guard-on textarea{-webkit-user-select:text!important;user-select:text!important}'; document.head.appendChild(st); }
+    say('🔒 Chế độ làm bài nghiêm túc: mỗi lần chuyển tab/cửa sổ hoặc sao chép đều được ghi lại và báo cho giáo viên.');
+  };
+  G.end = () => {
+    if (G.last) return G.last;
+    if (G.active && G.since) { G.away += Math.round((Date.now() - G.since) / 1000); G.since = 0; }
+    G.active = false; document.body.classList.remove('guard-on');
+    return G.last = { leaves: G.leaves, away: G.away, blocked: G.blocked };
+  };
+  return G;
+})();
+
+/* ---------- Nối với web "Tiếng Anh cùng cô Thủy" (giao thức v1) ----------
+   Web mở bài trong khung kèm ?po=<địa chỉ web>. Trò nhận tên, lớp từ web và gửi điểm về.
+   Điểm thang 10, tính LẦN NỘP ĐẦU (taskId "CK"), làm lại chỉ để luyện. */
+const Web = (() => {
+  const PO = new URLSearchParams(location.search).get('po') || '';
+  const local = location.protocol === 'file:' && PO === 'file'; /* chỉ để thử với mock-web.html trên máy */
+  const on = window.parent !== window && (/^https?:\/\//.test(PO) || local);
+  const W = { on, aid: '' }; let wait = null;
+  const post = (m) => { if (on) window.parent.postMessage(Object.assign({ v: 1 }, m), local ? '*' : PO); };
+  const waits = {};
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ''; };
+  window.addEventListener('message', (e) => {
+    if (!on || e.source !== window.parent || e.origin !== (local ? 'null' : PO)) return;
+    const m = e.data; if (!m || m.v !== 1) return;
+    if (m.reqId && waits[m.reqId] && waits[m.reqId].type === m.type) { const w = waits[m.reqId]; delete waits[m.reqId]; clearTimeout(w.t); w.ok(m); }
+    if (m.type === 'GAME_INIT') { W.aid = String(m.attemptId || ''); const st = m.student || {}; set('stName', st.displayName); set('stClass', st.className); }
+    if (m.type === 'GAME_ACK' && wait && m.submitId === wait.id) {
+      if (m.ok) { wait.say('✅ Đã gửi điểm cho cô giáo' + (m.late ? ' (nộp muộn)' : ''), 'ok'); wait = null; }
+      else if (m.retry) wait.say('📶 Chưa có mạng – giữ trang này, điểm sẽ tự gửi.', 'wait');
+      else { wait.say('⚠️ ' + (m.message || 'Web chưa nhận điểm'), 'bad'); wait = null; }
+    }
+  });
+  let n = 0; const hello = () => { if (!W.aid && n++ < 12) { post({ type: 'GAME_READY' }); setTimeout(hello, 800); } };
+  if (on) hello();
+  W.home = () => post({ type: 'GAME_HOME' });
+  W.post = (m) => post(Object.assign({ attemptId: W.aid }, m));
+  W.req = (type, data, reply) => new Promise((ok, no) => { if (!on) return no(new Error('off')); const reqId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); waits[reqId] = { type: reply, ok, t: setTimeout(() => { delete waits[reqId]; no(new Error('timeout')); }, 8000) }; post(Object.assign({ type, reqId, attemptId: W.aid }, data)); });
+  W.send = (r, say) => {
+    if (!on) { say('⚠️ Đang mở ngoài web: điểm KHÔNG gửi về cô.', 'bad'); return; }
+    const sid = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const payload = { taskId: 'CK', level: 'L1', score: r.score10 != null ? r.score10 : Math.round(r.right / r.N * 1000) / 100, max: 10, seconds: r.secs, ghost: r.ghost || undefined, answers: ('Đúng ' + r.right + '/' + r.N + ((r.wrongList || []).length ? '. Sai/chưa làm: ' + r.wrongList.join(', ') : '') + (r.extra ? '. Bài gõ tay: ' + r.extra : '')).slice(0, 1800) };
+    let tries = 0; wait = { id: sid, say }; say('⏳ Đang gửi điểm cho cô giáo…', 'wait');
+    (function go() {
+      if (!wait || wait.id !== sid) return;
+      if (++tries > 8) { say('⚠️ Chưa gửi được điểm. Kiểm tra mạng và báo cô.', 'bad'); return; }
+      if (W.aid) post({ type: 'GAME_SUBMIT', attemptId: W.aid, submitId: sid, payload }); else post({ type: 'GAME_READY' });
+      setTimeout(go, W.aid ? 3000 * tries : 1000);
+    })();
+  };
+  return W;
+})();
+
+/* ---------- Lưu bài làm dở: chỉ cho đề cương (META.revision). Lưu trên chính máy đang làm, xoá khi nộp ---------- */
+const Draft = (() => {
+  const D = { on: !!META.revision }; let key = '', last = null;
+  const sig = () => { let h = 7; for (const c of JSON.stringify(QUESTIONS)) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };
+  const val = (id) => (document.getElementById(id) || {}).value || '';
+  D.save = (S) => {
+    if (!D.on || !key || !S.ans) return; last = S;
+    try { localStorage.setItem(key, JSON.stringify({ S: Object.assign({}, S, { skipped: [...S.skipped], opts: undefined, used: Math.round((Date.now() - S.t0) / 1000) }), q: { t: QTime.t, done: QTime.done }, g: { leaves: Guard.leaves, away: Guard.away, blocked: Guard.blocked } })); } catch (e) { }
+  };
+  /* gọi ngay sau khi tạo trạng thái mới: chép bài cũ (nếu có) vào S, trả về số câu đã làm */
+  D.load = (S) => {
+    if (!D.on) return 0;
+    key = 'gs-draft:' + sig() + ':' + val('stName') + ':' + val('stClass'); last = null;
+    let d = null; try { d = JSON.parse(localStorage.getItem(key)); } catch (e) { }
+    if (!d || !d.S || !(d.S.t > 0)) return 0;
+    const used = d.S.used || 0; delete d.S.used;
+    Object.assign(S, d.S, { skipped: new Set(d.S.skipped), t0: Date.now() - used * 1000 });
+    Object.assign(QTime.t, d.q.t); Object.assign(QTime.done, d.q.done); Object.assign(Guard, d.g);
+    return Object.keys(S.ans).length;
+  };
+  D.clear = () => { if (key) try { localStorage.removeItem(key); } catch (e) { } key = ''; last = null; };
+  window.addEventListener('pagehide', () => { if (last) D.save(last); });
+  return D;
+})();
+const draftRule = () => Draft.on ? ' 💾 Bài được tự lưu: có thể thoát ra, lần sau mở lại trên cùng máy để làm tiếp.' : '';
+
+/* Đề dài: trên điện thoại bảng số câu cuộn trong khung thấp để không đẩy câu hỏi xuống xa */
+if (QUESTIONS.length > 40) { const st = document.createElement('style'); st.textContent = '@media(max-width:900px){.nvbox{max-height:176px!important;overflow-y:auto!important;overscroll-behavior:contain;padding:3px!important;align-content:start}}'; document.head.appendChild(st); }
+function showCurrent(el) { const b = el.querySelector('.nv.cur'); el.classList.add('nvbox'); if (!b) return; const r = b.getBoundingClientRect(), p = el.getBoundingClientRect(); if (r.top < p.top || r.bottom > p.bottom) el.scrollTop += r.top - p.top - (p.height - r.height) / 2; }
+
+/* Điện thoại: chọn câu xong thì đưa thẳng tới câu hỏi */
+function toQuestion() { if (innerWidth > 900) return; const e = ['qn', 'qTag', 'exb', 'hz'].map(i => document.getElementById(i)).find(Boolean); if (e) e.scrollIntoView({ block: 'start' }); }
+
+/* ---------- Đề cương: bảng số chia theo cụm kiến thức (q.group), bấm cụm nào chỉ hiện số câu của cụm đó ---------- */
+const groupOf = (q) => q.group || levelInfo(q.level).name.replace(/^Level \d+\s*:?\s*/i, '').replace(/^BOSS\s*[–—:-]\s*/i, '');
+function groupTabs(el, order, ans, cur, go) {
+  if (!META.revision) return;
+  const names = [...new Set(order.map(groupOf))]; if (names.length < 2) return;
+  let bar = el.parentNode.querySelector('.grpbar');
+  if (!bar) { bar = document.createElement('div'); bar.className = 'grpbar'; bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px'; el.parentNode.insertBefore(bar, el); }
+  const active = groupOf(order[cur]);
+  [...el.children].forEach((b, i) => b.style.display = groupOf(order[i]) === active ? '' : 'none');
+  bar.innerHTML = '';
+  names.forEach(n => {
+    const ids = order.map((q, i) => i).filter(i => groupOf(order[i]) === n), done = ids.filter(i => ans[i]).length;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'grp' + (n === active ? ' on' : '');
+    b.style.cssText = 'font:700 13px/1.3 system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;border:2px solid ' + (n === active ? '#fbbf24;background:#fbbf24;color:#1c1917' : 'rgba(148,163,184,.6);background:rgba(148,163,184,.14);color:inherit');
+    b.textContent = n + ' · ' + done + '/' + ids.length + (done === ids.length ? ' ✓' : '');
+    b.onclick = () => { const to = ids.find(i => !ans[i]); go(to === undefined ? ids[0] : to); if (innerWidth <= 900) setTimeout(() => el.parentNode.querySelector('.grpbar').scrollIntoView({ block: 'start' }), 450); };
+    bar.appendChild(b);
+  });
+}
+
+/* Hộp hỏi trong trang: khung của web chặn confirm()/alert() của trình duyệt */
+function askBox(text, yes) {
+  const o = document.createElement('div');
+  o.id = 'ask-box'; o.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML = '<div style="background:#fff;color:#111;border-radius:18px;padding:22px;max-width:420px;width:100%;text-align:center;font:700 18px/1.5 system-ui,sans-serif"><p style="white-space:pre-line;margin:0 0 16px"></p><button data-a="no" style="font:inherit;padding:10px 18px;margin:4px;border-radius:12px;border:2px solid #94a3b8;background:#fff;color:#111;cursor:pointer">Làm tiếp</button><button data-a="yes" style="font:inherit;padding:10px 18px;margin:4px;border-radius:12px;border:2px solid #15803d;background:#15803d;color:#fff;cursor:pointer">Nộp bài</button></div>';
+  o.querySelector('p').textContent = text;
+  o.onclick = (e) => { const a = e.target.dataset.a; if (!a) return; o.remove(); if (a === 'yes') yes(); };
+  const old = document.getElementById('ask-box'); if (old) old.remove();
+  document.body.appendChild(o);
+}
+
+/* ---------- Report to Google Sheet (optional: only when META.sheetUrl is set by build_game.py) ---------- */
+const Report = (() => {
+  const KEY = 'gs-queue-' + (META.sheetUrl || '').slice(-12), R = {};
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  const save = (q) => { try { localStorage.setItem(KEY, JSON.stringify(q)); } catch (e) { } };
+  const badge = (txt, cls) => {
+    let b = document.getElementById('rpt-badge');
+    if (!b) { b = document.createElement('div'); b.id = 'rpt-badge'; b.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;padding:9px 18px;border-radius:999px;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:92vw;text-align:center'; document.body.appendChild(b); }
+    b.textContent = txt; b.style.background = cls === 'ok' ? '#dcfce7' : cls === 'wait' ? '#fef3c7' : '#fee2e2'; b.style.color = cls === 'ok' ? '#166534' : cls === 'wait' ? '#92400e' : '#991b1b'; b.style.display = 'block';
+    clearTimeout(b._h); if (cls === 'ok') b._h = setTimeout(() => b.style.display = 'none', 6000);
+  };
+  const post = (rec) => fetch(META.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(rec) });
+  R.flush = async (quiet) => {
+    if (!META.sheetUrl) return;
+    let q = load(); if (!q.length) return;
+    const left = [];
+    for (const rec of q) { try { await post(rec); } catch (e) { left.push(rec); } }
+    save(left);
+    if (!quiet) left.length ? badge('📶 Chưa có mạng – bài làm đã được lưu, sẽ tự gửi cho cô khi có mạng.', 'wait') : badge('✅ Đã gửi kết quả cho cô giáo!', 'ok');
+  };
+  /* r = result from the game; name/class are read from the start screen inputs (#stName, #stClass) */
+  R.send = (r) => {
+    const ask = document.getElementById('ask-box'); if (ask) ask.remove();
+    if (Web.on || !META.sheetUrl) Web.send(r, badge);
+    if (!META.sheetUrl) return;
+    const v = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const rec = { token: META.sheetToken || '', id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      school: META.school || '', grade: META.grade ? 'Khối ' + META.grade : (META.gradeLabel || ''), term: META.term || '', test: META.reportName || META.title || document.title,
+      name: v('stName') || 'Không tên', cls: v('stClass'), score: r.score, combo: r.maxCombo, right: r.right, N: r.N, un: r.un, secs: r.secs, wrong: r.wrongList || [], qt: r.qt || [], leaves: (r.guard || {}).leaves || 0, awaySecs: (r.guard || {}).away || 0, blocked: (r.guard || {}).blocked || 0 };
+    const q = load(); q.push(rec); save(q); badge('⏳ Đang gửi kết quả cho cô giáo…', 'wait'); R.flush();
+  };
+  window.addEventListener('online', () => R.flush(true)); setTimeout(() => R.flush(true), 1500);
+  return R;
+})();
+
+// Cover title: line 1 = school / game name, line 2 = "Grade n" (never wrap "Grade 9" alone), everything centred.
+function coverTitle(el, title, upper) {
+  const t = String(title || ''), m = t.match(/^(.*?)\s*[–—-]\s*(Grade\s*\d+)\s*$/i);
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), f = s => upper ? s.toUpperCase() : s;
+  el.style.textAlign = 'center';
+  el.innerHTML = m ? '<span style="display:block">' + esc(f(m[1])) + '</span><span style="display:block;font-size:.8em;margin-top:.15em">' + esc(f(m[2])) + '</span>' : esc(f(t));
+}
+
+/* ---------- THÁCH ĐẤU BẠN qua web "Tiếng Anh cùng cô Thủy" (1/2027) ----------
+   Cùng giao thức với chế độ Race a Friend của game đua Happy Racing: GAME_RIVALS_REQ/GAME_RIVALS, GAME_CHALLENGE, GAME_CHALLENGE_RESULT, payload.ghost.
+   Chỉ hiện khi game mở trong web của cô (Web.on). META.duel = 'race' (đua bóng: đếm số câu đã làm của mình và của bạn theo đúng nhịp giờ của bạn)
+   hoặc 'score' (so điểm: mục tiêu là điểm và giờ của bạn). "Bóng" chỉ có thời gian từng câu, không có đáp án đã chọn, nên không lộ đáp án. */
+const Duel = (() => {
+  const D = { list: null, rival: null, to: null, t0: 0, marks: [], live: false, timer: 0 };
+  const KIND = META.duel === 'race' ? 'race' : 'score';
+  const N = () => QUESTIONS.length;
+  const esc = escapeHtml, tm = (s) => s ? fmtTime(Math.round(s)) : '';
+  const me = () => ((document.getElementById('stName') || {}).value || '').trim();
+  let css = false;
+  const style = () => {
+    if (css) return; css = true; const st = document.createElement('style');
+    st.textContent = '#duelBtn{position:fixed;left:12px;bottom:12px;z-index:99990;font:800 15px/1.2 system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:3px solid #fde047;background:linear-gradient(135deg,#f97316,#db2777);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+      '#duelBtn:hover{filter:brightness(1.08)}#duelBtn.set{background:linear-gradient(135deg,#16a34a,#0891b2)}' +
+      '#duelBox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99995;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:14px}' +
+      '#duelBox .dl{background:#0f172a;color:#f8fafc;border:3px solid #fde047;border-radius:22px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px 18px 14px;font:600 17px/1.45 system-ui,sans-serif}' +
+      '#duelBox h2{margin:0 0 4px;font:900 26px/1.2 system-ui,sans-serif;color:#fde047}#duelBox h3{margin:14px 0 6px;font:800 17px/1.3 system-ui,sans-serif;color:#67e8f9}' +
+      '#duelBox .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:5px 0;border-radius:12px;background:#1e293b}' +
+      '#duelBox .row.on{outline:3px solid #4ade80}#duelBox button{font:800 15px/1.2 system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:0;cursor:pointer;background:#fde047;color:#1c1917}' +
+      '#duelBox select{width:100%;font:700 16px system-ui,sans-serif;padding:9px;border-radius:10px;border:2px solid #67e8f9;background:#020617;color:#fff}' +
+      '#duelBox .empty{color:#cbd5e1;font-weight:600}#duelBox .pick{margin:12px 0 4px;padding:10px;border-radius:12px;background:#052e16;color:#bbf7d0}' +
+      '#duelBox .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}#duelBox .foot .no{background:#334155;color:#fff}' +
+      '#duelChip{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;white-space:nowrap;opacity:.96;z-index:99990;font:800 16px/1.3 system-ui,sans-serif;padding:9px 14px;border-radius:16px;background:rgba(15,23,42,.92);color:#fff;border:3px solid #fde047;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;max-width:70vw}' +
+      '#duelChip .me{color:#4ade80}#duelChip .fr{color:#f9a8d4}#duelChip.ahead{border-color:#4ade80}#duelChip.behind{border-color:#f472b6}' +
+      '#duelEnd{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99996;background:rgba(2,6,23,.7);display:flex;align-items:center;justify-content:center;padding:16px}' +
+      '#duelEnd .dl{background:#0f172a;color:#fff;border:4px solid #fde047;border-radius:24px;max-width:460px;width:100%;text-align:center;padding:22px;font:700 18px/1.5 system-ui,sans-serif}' +
+      '#duelEnd .big{font-size:64px;line-height:1}#duelEnd h2{margin:8px 0;font:900 28px/1.25 system-ui,sans-serif;color:#fde047}#duelEnd .vs{display:flex;justify-content:center;gap:14px;margin:12px 0}' +
+      '#duelEnd .vs div{background:#1e293b;border-radius:14px;padding:10px 14px;min-width:130px}#duelEnd .vs b{display:block;font-size:26px}#duelEnd button{margin-top:10px;font:800 17px system-ui,sans-serif;padding:10px 22px;border-radius:999px;border:0;background:#fde047;color:#1c1917;cursor:pointer}';
+    document.head.appendChild(st);
+  };
+  const el = (id, tag) => { let e = document.getElementById(id); if (!e) { e = document.createElement(tag || 'div'); e.id = id; document.body.appendChild(e); } return e; };
+
+  /* nút "Thách đấu bạn" ở góc màn hình đầu (ẩn khi đang làm bài) */
+  const btn = () => {
+    if (!Web.on) return; style(); const b = el('duelBtn', 'button'); b.type = 'button'; b.hidden = D.live;
+    b.className = D.rival || D.to ? 'set' : '';
+    b.textContent = D.rival ? '👻 Đấu với ' + D.rival.name + ' ✓' : D.to ? '⚔️ Thách ' + D.to.name + ' ✓' : '⚔️ Thách đấu bạn';
+    b.onclick = open;
+  };
+  const pickLine = () => D.rival ? '👻 Bạn sẽ đấu với <b>' + esc(D.rival.name) + '</b>' + (D.rival.score != null ? ' (' + D.rival.score + '/10' + (D.rival.seconds ? ', ' + tm(D.rival.seconds) : '') + ')' : '') + (D.to ? ' và gửi lời thách lại.' : '.') + ' Bấm Xong rồi bắt đầu chơi như bình thường.'
+    : D.to ? '⚔️ Bạn thách <b>' + esc(D.to.name) + '</b>. Làm xong bài, game gửi lời thách kèm "bóng" của bạn cho bạn ấy.' : 'Chọn một bạn để đấu. Không chọn thì chơi một mình như bình thường.';
+  function render() {
+    const box = el('duelBox'), L = D.list || {}, m = me();
+    const ch = (L.challenges || []).map((c, i) => '<div class="row' + (D.rival && D.rival.challengeId === c.challengeId ? ' on' : '') + '"><span>⚔️ <b>' + esc(c.from.name) + '</b> thách bạn · ' + (c.score != null ? c.score + '/10' : '') + (c.seconds ? ' · ' + tm(c.seconds) : '') + '</span><button type="button" data-ch="' + i + '">Nhận</button></div>').join('');
+    const rivals = (L.rivals || []).filter(r => r.name !== m);
+    const rv = rivals.map((r, i) => '<div class="row' + (D.rival && !D.rival.challengeId && D.rival.name === r.name ? ' on' : '') + '"><span>👻 <b>' + esc(r.name) + '</b> · ' + r.score + '/10 · ' + tm(r.seconds) + '</span><button type="button" data-rv="' + i + '">Đấu</button></div>').join('') || '<p class="empty">Chưa bạn nào làm xong đề này. Hãy thách một bạn!</p>';
+    const mates = (L.classmates || []).filter(x => x.name !== m);
+    const sel = mates.length ? '<select id="duelMate" aria-label="Chọn bạn để thách"><option value="">Chọn một bạn trong lớp…</option>' + mates.map((x, i) => '<option value="' + i + '"' + (D.to && D.to.id === x.id ? ' selected' : '') + '>' + esc(x.name) + (x.done ? ' ✓' : '') + '</option>').join('') + '</select>' : '';
+    box.innerHTML = '<div class="dl" role="dialog" aria-label="Thách đấu bạn"><h2>⚔️ Challenge a friend</h2><div class="empty">' + (KIND === 'race' ? 'Đua từng câu với "bóng" của bạn: ô nhỏ dưới màn hình cho biết ai đang nhanh hơn. Cuối bài so điểm, bằng điểm thì so thời gian.' : 'Vượt điểm của bạn: cuối bài so điểm, bằng điểm thì ai làm nhanh hơn thắng.') + '</div>' +
+      (ch ? '<h3>Lời thách gửi bạn</h3>' + ch : '') + '<h3>Bạn đã làm xong đề</h3>' + rv + (sel ? '<h3>Thách một bạn</h3>' + sel : '') +
+      '<p class="pick">' + pickLine() + '</p><div class="foot"><button type="button" class="no" data-x="clear">Chơi một mình</button><button type="button" data-x="ok">Xong</button></div></div>';
+    box.querySelectorAll('[data-ch]').forEach(x => x.onclick = () => { const c = L.challenges[+x.dataset.ch]; D.rival = { name: c.from.name, ghost: c.ghost, score: c.score, seconds: c.seconds, challengeId: c.challengeId }; D.to = null; render(); });
+    box.querySelectorAll('[data-rv]').forEach(x => x.onclick = () => { const r = rivals[+x.dataset.rv]; D.rival = { name: r.name, ghost: r.ghost, score: r.score, seconds: r.seconds }; D.to = null; render(); });
+    const sm = document.getElementById('duelMate'); if (sm) sm.onchange = () => { if (sm.value === '') { D.to = null; render(); return; } const x = mates[+sm.value]; D.to = { id: x.id, name: x.name }; const done = (L.rivals || []).find(r => r.id === x.id); D.rival = done ? { name: done.name, ghost: done.ghost, score: done.score, seconds: done.seconds } : null; render(); };
+    box.querySelector('[data-x="clear"]').onclick = () => { D.rival = D.to = null; close(); };
+    box.querySelector('[data-x="ok"]').onclick = close;
+    box.onclick = (e) => { if (e.target === box) close(); };
+  }
+  function open() {
+    style(); const box = el('duelBox'); box.hidden = false;
+    if (D.list) { render(); return; }
+    box.innerHTML = '<div class="dl"><h2>⚔️ Challenge a friend</h2><p class="empty">⏳ Đang tải danh sách lớp…</p></div>';
+    Web.req('GAME_RIVALS_REQ', {}, 'GAME_RIVALS').then(m => { D.list = m || {}; render(); })
+      .catch(() => { box.innerHTML = '<div class="dl"><h2>⚔️ Challenge a friend</h2><p class="empty">⚠️ Web chưa gửi danh sách lớp. Thử lại sau nhé.</p><div class="foot"><button type="button" data-x="ok">Đóng</button></div></div>'; box.querySelector('[data-x="ok"]').onclick = close; });
+  }
+  function close() { const box = document.getElementById('duelBox'); if (box) box.hidden = true; btn(); }
+
+  /* thời điểm bóng trả lời từng câu (giây tính từ lúc bắt đầu) */
+  const plan = () => { const g = D.rival && D.rival.ghost; if (!g || !g.qs) return []; let acc = 0; return g.qs.filter(x => x && x.t >= 0).map(x => (acc += x.t)); };
+  function chip() {
+    const c = el('duelChip'); style();
+    if (!D.live || !(D.rival || D.to)) { c.hidden = true; return; }
+    c.hidden = false; const e = (Date.now() - D.t0) / 1000;
+    if (!D.rival) { c.className = ''; c.innerHTML = '⚔️ Thách <span class="fr">' + esc(D.to.name) + '</span>: làm xong sẽ gửi lời thách'; return; }
+    if (KIND === 'race' && D.plan.length) {
+      const mine = D.marks.length, fr = D.plan.filter(t => t <= e).length;
+      c.className = mine > fr ? 'ahead' : mine < fr ? 'behind' : '';
+      c.innerHTML = '⚔️ <span class="me">Bạn ' + mine + '/' + N() + '</span> · <span class="fr">👻 ' + esc(D.rival.name) + ' ' + fr + '/' + N() + '</span>';
+    } else {
+      c.className = ''; c.innerHTML = '⚔️ Vượt <span class="fr">' + esc(D.rival.name) + '</span>: ' + (D.rival.score != null ? D.rival.score + '/10' : '') + (D.rival.seconds ? ' · ' + tm(D.rival.seconds) : '');
+    }
+  }
+  D.begin = () => {
+    D.live = true; D.t0 = Date.now(); D.marks = []; D.plan = plan(); clearInterval(D.timer);
+    const b = document.getElementById('duelBtn'); if (b) b.hidden = true;
+    if (D.rival || D.to) { chip(); D.timer = setInterval(chip, 1000); }
+  };
+  D.open = open; /* dùng khi thử trên trang giả lập */
+  D.answered = () => { if (D.live) { D.marks.push(Date.now()); chip(); } };
+
+  /* bóng của chính mình gửi kèm bài nộp: thời gian từng câu theo thứ tự làm */
+  D.ghost = (r) => {
+    const n = r.N || N(), wrong = new Set(r.wrongList || []); let qs;
+    if (Array.isArray(r.qt) && r.qt.length) qs = r.qt.map((t, k) => t < 0 ? { t: -1, ok: -1 } : { t: Math.round(t * 10) / 10, ok: wrong.has('Q' + (k + 1)) ? 0 : 1 });
+    else if (D.marks.length) { let p = D.t0; qs = D.marks.map(x => { const t = Math.round((x - p) / 100) / 10; p = x; return { t, ok: -2 }; }); }
+    else { const t = Math.round((r.secs || 0) / n * 10) / 10; qs = Array.from({ length: n - (r.un || 0) }, () => ({ t, ok: -2 })); }
+    while (qs.length < n) qs.push({ t: -1, ok: -1 });
+    return { v: 1, n, right: r.right, secs: r.secs, order: 'play', qs: qs.slice(0, n) };
+  };
+  function verdict(r, R) {
+    const s10 = Math.round(r.right / r.N * 1000) / 100;
+    const fr = R.ghost && R.ghost.right != null ? R.ghost.right : R.score != null ? Math.round(R.score / 10 * r.N) : null;
+    let big = '🤝', t = 'Hoà với ' + R.name + '!';
+    if (fr == null || r.right > fr || (r.right === fr && R.seconds && r.secs < R.seconds)) { big = '🏆'; t = r.right === fr ? 'Bằng điểm, nhưng bạn nhanh hơn ' + R.name + '!' : 'Bạn thắng ' + R.name + '!'; }
+    else if (r.right < fr || (R.seconds && r.secs > R.seconds)) { big = '💪'; t = r.right === fr ? 'Bằng điểm, ' + R.name + ' nhanh hơn một chút' : R.name + ' thắng lần này. Cố lên!'; }
+    const box = el('duelEnd'); box.hidden = false;
+    box.innerHTML = '<div class="dl"><div class="big">' + big + '</div><h2>' + esc(t) + '</h2><div class="vs"><div>Bạn<b>' + s10 + '/10</b>' + r.right + '/' + r.N + ' · ' + tm(r.secs) + '</div><div>' + esc(R.name) + '<b>' + (R.score != null ? R.score + '/10' : '?') + '</b>' + (fr != null ? fr + '/' + r.N : '') + (R.seconds ? ' · ' + tm(R.seconds) : '') + '</div></div><button type="button">OK</button></div>';
+    box.querySelector('button').onclick = () => box.hidden = true;
+  }
+  /* bọc Report.send: mọi trò đều gửi kết quả cuối qua đây */
+  const sendReal = Report.send;
+  Report.send = (r) => {
+    try { r.ghost = D.ghost(r); } catch (e) { }
+    sendReal(r);
+    const was = D.live; D.live = false; clearInterval(D.timer); chip();
+    if (!Web.on || !was) return btn();
+    const s10 = Math.round(r.right / r.N * 1000) / 100;
+    if (D.rival) { const R = D.rival; setTimeout(() => verdict(r, R), 900); if (D.rival.challengeId) Web.post({ type: 'GAME_CHALLENGE_RESULT', challengeId: D.rival.challengeId, result: { score: s10, right: r.right, n: r.N, seconds: r.secs } }); }
+    if (D.to) { Web.post({ type: 'GAME_CHALLENGE', challenge: { to: D.to.id, toName: D.to.name, score: s10, right: r.right, n: r.N, seconds: r.secs, ghost: r.ghost } }); if (!D.rival) { const box = el('duelEnd'); style(); box.hidden = false; box.innerHTML = '<div class="dl"><div class="big">⚔️</div><h2>Đã gửi lời thách tới ' + esc(D.to.name) + '!</h2><p>Bạn ấy sẽ đấu với "bóng" của bạn: ' + s10 + '/10 · ' + tm(r.secs) + '.</p><button type="button">OK</button></div>'; box.querySelector('button').onclick = () => box.hidden = true; } }
+    D.rival = D.to = null; D.list = null; setTimeout(btn, 1200);
+  };
+  /* móc vào các trò: QTime (DJ, Thành phố, Cứu hoả, Xưởng gốm, Hái quả) và FEED.begin / FEED.mark (Tháp, Ấp trứng, Khu vườn, Tô màu, Thành phố mơ ước) */
+  const qReset = QTime.reset, qAns = QTime.answered;
+  QTime.reset = () => { qReset(); D.begin(); };
+  QTime.answered = (i) => { const had = QTime.done[i]; qAns(i); if (!had) D.answered(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(btn, 300)); else setTimeout(btn, 300);
+  return D;
+})();
+
+/* ===== EXAM ENGINE: free navigation, locked answers, one total timer (shared by all exam templates) ===== */
+const Exam = (() => {
+  const E = { S: {}, order: [], N: 0, TOTAL: 0 };
+  let tick = null, cb = {};
+  E.setup = (c) => { cb = c; E.order = LEVELS.flatMap(l => questionsOfLevel(l.id)); E.N = E.order.length; E.TOTAL = Math.round((META.totalMinutes || 45) * 60); };
+  E.answeredCount = () => Object.keys(E.S.ans).length;
+  E.q = (i) => E.order[i === undefined ? E.S.cur : i];
+  E.opts = (i) => { i = i === undefined ? E.S.cur : i; return E.S.optsBy[i] || (E.S.optsBy[i] = buildOptions(E.order[i])); };
+  E.render = () => { cb.render(E.S.cur, E.q(), E.opts(), E.S.ans[E.S.cur] || null); Draft.save(E.S); };
+  E.start = () => {
+    E.S = { cur: 0, score: 0, combo: 0, maxCombo: 0, right: 0, ans: {}, skipped: new Set(), optsBy: {}, elim: {}, x2idx: -1, p5050: 1, pTime: 1, p2x: 1, t: E.TOTAL, t0: Date.now() };
+    clearInterval(tick); const tt = document.getElementById('toast'); if (tt) tt.style.display = 'none';
+    tick = setInterval(() => { E.S.t--; if (E.S.t % 5 === 0) Draft.save(E.S); cb.tick(E.S.t, E.S.t <= Math.min(300, E.TOTAL * .1)); if (E.S.t <= 0) { clearInterval(tick); cb.timeUp && cb.timeUp(); E.finish(); } }, 1000);
+    Guard.begin(() => E.finish()); QTime.reset();
+    const had = Draft.load(E.S); if (had) E.toast('💾 Mở lại bài đang làm dở: đã làm ' + had + '/' + E.N + ' câu.');
+    cb.tick(E.S.t, false); cb.start && cb.start(); E.render(); QTime.show(E.S.cur);
+  };
+  E.stop = () => clearInterval(tick);
+  E.go = (i) => { if (i < 0 || i >= E.N) return; if (!E.S.ans[E.S.cur] && i !== E.S.cur) E.S.skipped.add(E.S.cur); E.S.cur = i; E.render(); toQuestion(); QTime.show(i); };
+  E.pick = (oi) => {
+    const S = E.S, i = S.cur; if (S.ans[i]) return;
+    const ok = !!E.opts()[oi].correct; let pts = 0;
+    if (ok) { pts = 100 + S.combo * 20; if (S.x2idx === i) pts *= 2; S.score += pts; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.right++; } else S.combo = 0;
+    S.ans[i] = { pick: oi, ok, pts }; S.skipped.delete(i); QTime.answered(i);
+    cb.answered && cb.answered(i, S.ans[i], E.q(i)); E.render();
+    if (E.answeredCount() === E.N) cb.allDone && cb.allDone();
+  };
+  E.nextOpen = () => { for (let k = 1; k <= E.N; k++) { const j = (E.S.cur + k) % E.N; if (!E.S.ans[j]) return j; } return -1; };
+  E.skipOrNext = () => { const j = E.nextOpen(); if (j < 0) return 'none'; if (j === E.S.cur) return 'self'; E.go(j); return 'ok'; };
+  E.use5050 = () => { const S = E.S; if (S.p5050 <= 0 || S.ans[S.cur]) return false; S.p5050--; const o = E.opts(), ci = o.findIndex(x => x.correct); S.elim[S.cur] = shuffle(o.map((_, i) => i).filter(i => i !== ci)).slice(0, 2); E.render(); return true; };
+  E.addTime = () => { const S = E.S; if (S.pTime <= 0) return false; S.pTime--; S.t += 120; cb.tick(S.t, false); Draft.save(S); return true; };
+  E.use2x = () => { const S = E.S; if (S.p2x <= 0 || S.ans[S.cur] || S.x2idx === S.cur) return false; S.p2x--; S.x2idx = S.cur; E.render(); return true; };
+  E.submit = () => {
+    const un = E.N - E.answeredCount();
+    if (un > 0) { askBox('Bạn còn ' + un + ' câu chưa làm. Nộp bài ngay?\nYou still have ' + un + ' unanswered question(s). Submit now?', () => E.finish()); return false; }
+    E.finish(); return true;
+  };
+  E.finish = () => {
+    clearInterval(tick); Draft.clear(); const S = E.S, missed = [];
+    E.order.forEach((q, i) => { const a = S.ans[i]; if (a && a.ok) return; const o = E.opts(i), ci = o.findIndex(x => x.correct); missed.push({ q: q.question + (q.passage && q.highlight ? ' ' + q.highlight : ''), yours: a ? o[a.pick].text : '(not answered)', correct: o[ci].text, note: q.explanation }); });
+    const wrong = Object.values(S.ans).filter(a => !a.ok).length;
+    const res = { right: S.right, wrong, un: E.N - E.answeredCount(), N: E.N, score: S.score, maxCombo: S.maxCombo, secs: Math.floor((Date.now() - S.t0) / 1000), missed, acc: Math.round(S.right / E.N * 100) };
+    res.wrongList = E.order.map((q, i) => (S.ans[i] && S.ans[i].ok) ? null : 'Q' + (i + 1)).filter(Boolean);
+    QTime.stop(); res.qt = QTime.list(E.N, S.ans); res.guard = Guard.end(); Report.send(res); cb.finish(res);
+  };
+  /* navigator: buttons .nv with states done / skip / cur (styled by each theme) */
+  E.navBuild = (el) => { el.innerHTML = E.order.map((q, i) => '<button class="nv" data-i="' + i + '" title="Question ' + (i + 1) + '"><span>' + (i + 1) + '</span></button>').join(''); el.querySelectorAll('.nv').forEach(b => b.onclick = () => E.go(+b.dataset.i)); };
+  E.navRefresh = (el) => { [...el.children].forEach((b, i) => { b.className = 'nv' + (E.S.ans[i] ? ' done' : E.S.skipped.has(i) ? ' skip' : '') + (i === E.S.cur ? ' cur' : ''); }); groupTabs(el, E.order, E.S.ans, E.S.cur, E.go); showCurrent(el); };
+  E.rulesText = () => '📝 Test rules: ' + E.N + ' questions • ' + Math.round(E.TOTAL / 60) + ' minutes in total. Do the questions in ANY order – use the navigator or Skip ↷ and come back later. Once you choose an answer it is LOCKED; unanswered questions can still be answered until you submit or time runs out. 🔒 Switching to another tab/window or copying text is recorded and reported to your teacher.' + draftRule();
+  E.toast = (t) => { let e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); } e.textContent = t; e.style.display = 'block'; clearTimeout(E.toast.h); E.toast.h = setTimeout(() => e.style.display = 'none', 2600); };
+  return E;
+})();
+
+
+/* ===== THEME: DJ BEAT MASTER – EXAM MODE ===== */
+const RANKS = [[90, '🏆 LEGENDARY MASTER DJ'], [75, '🔥 BEATMAKER PRO'], [50, '🎵 CLUB DJ'], [0, '🎧 TRAINEE DJ']];
+const P = {};
+function setBgm(on) { ['topVinyl', 'deckVinyl'].forEach(id => $(id).classList.toggle('playing', on)); $('eq').classList.toggle('on', on); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); }
+
+function hud() {
+  const S = Exam.S, q = Exam.q();
+  $('hPlayer').textContent = P.name ? P.name + (P.cls ? ' (' + P.cls + ')' : '') : 'Student';
+  $('hLevel').textContent = levelInfo(q.level).name.replace(/:.*$/, '');
+  $('hScore').textContent = S.score; $('hCombo').textContent = 'x' + S.combo + ' COMBO'; $('hAns').textContent = Exam.answeredCount() + ' / ' + Exam.N;
+  $('bar').style.width = (Exam.answeredCount() / Exam.N * 100) + '%';
+  const done = !!S.ans[S.cur];
+  $('c5050').textContent = S.p5050; $('cTime').textContent = S.pTime; $('c2x').textContent = S.p2x;
+  $('pw5050').disabled = S.p5050 <= 0 || done; $('pwTime').disabled = S.pTime <= 0; $('pw2x').disabled = S.p2x <= 0 || done || S.x2idx === S.cur;
+  Exam.navRefresh($('nav'));
+}
+
+function render(i, q, opts, ans) {
+  $('qcard').classList.toggle('boss', isBossLevel(q.level));
+  $('qTag').textContent = (isBossLevel(q.level) ? '⚡ BOSS • ' : '') + 'Q' + (i + 1) + ' • ' + (q.tag || 'QUESTION');
+  $('qIns').innerHTML = q.instruction || ''; $('qIns').style.display = q.instruction ? 'block' : 'none';
+  const n = $('qNotice'); if (q.notice) { n.innerHTML = '<div style="max-width:380px;width:100%">' + q.notice + '</div>'; n.style.display = 'flex'; } else n.style.display = 'none';
+  const p = $('qPassage'); if (q.passage) { p.innerHTML = passageHtml(q, 'pmk'); p.style.display = 'block'; const m = p.querySelector('mark.pmk, b.tgt-word'); if (m) setTimeout(() => m.scrollIntoView({ block: 'center' }), 60); } else p.style.display = 'none';
+  $('qText').innerHTML = q.question;
+  $('pads').innerHTML = opts.map((o, k) => '<button class="pad ' + 'abcd'[k] + '" data-i="' + k + '"><div class="key">' + LETTERS[k] + '</div><div class="plabel">' + o.text + '</div></button>').join('');
+  const pads = [...$('pads').children]; pads.forEach(b => b.onclick = () => Exam.pick(+b.dataset.i));
+  const fb = $('fb'), ci = opts.findIndex(o => o.correct);
+  if (ans) {
+    pads.forEach(b => b.classList.add('disabled'));
+    if (ans.ok) pads[ans.pick].classList.add('correct'); else { pads[ans.pick].classList.add('wrong'); pads[ci].classList.add('correct'); }
+    fb.className = 'fb show ' + (ans.ok ? 'ok' : 'no');
+    $('fbText').innerHTML = (ans.ok ? '🎉 PERFECT BEAT! +' + ans.pts + ' PTS' : '❌ SCRATCH ERROR! Correct: ' + opts[ci].text) + '<small>' + (q.explanation || '') + (q.evidence ? ' 📌 Evidence is highlighted in yellow in the passage.' : '') + ' 🔒 Locked.</small>';
+    showEvidence(q, $('qPassage'));
+  } else {
+    fb.className = 'fb';
+    (Exam.S.elim[i] || []).forEach(k => pads[k].classList.add('eliminated'));
+  }
+  $('btnPrev').disabled = i === 0; $('btnSkip').textContent = ans ? 'Next question ➜' : 'Skip ↷ (bỏ qua)';
+  hud();
+}
+
+Exam.setup({
+  render,
+  answered: (i, a) => { a.ok ? Sound.correct() : Sound.wrong(); },
+  tick: (t, low) => { $('hTime').textContent = fmtTime(Math.max(0, t)); $('timeBox').classList.toggle('low', low); },
+  allDone: () => { $('btnSubmit').classList.add('pulse'); Exam.toast('✅ All questions answered – press Submit (Nộp bài)!'); },
+  timeUp: () => Exam.toast("⏰ Time's up! Your test is submitted."),
+  finish: (r) => {
+    Sound.stopBgm(); setBgm(false); Sound.win(); show('screenSummary');
+    $('sScore').textContent = r.score; $('sOk').textContent = r.right + ' / ' + r.N; $('sUn').textContent = r.un; $('sAcc').textContent = r.acc + '%'; $('sCombo').textContent = r.maxCombo + 'x'; $('sTime').textContent = fmtTime(r.secs);
+    $('rank').textContent = rankFor(r.acc, RANKS);
+    $('sumTitle').textContent = (P.name ? P.name + (P.cls ? ' (' + P.cls + ')' : '') + "'s " : '') + 'Victory Mix';
+    renderReview($('reviewList'), r.missed, '🌟 PERFECT SESSION! You answered every question correctly!');
+  }
+});
+
+function begin() { Sound.init(); Sound.startBgm('beat'); setBgm(!Sound.muted); $('btnSubmit').classList.remove('pulse'); Exam.navBuild($('nav')); show('screenGame'); Exam.start(); }
+function goHome() { Exam.stop(); Sound.stopBgm(); setBgm(false); show('screenStart'); }
+function initStatic() {
+  $('gTitle').textContent = META.brand || 'DJ KNOWLEDGE'; $('gSub').textContent = META.subtitle || '';
+  $('sBadge').textContent = '🎧 ' + (META.badge || 'DJ KNOWLEDGE LAUNCHPAD'); coverTitle($('sTitle'), META.title || '');
+  $('sLead').textContent = META.lead || 'Hit the right sound pads to build your music track and become the Ultimate Knowledge DJ!';
+  $('lvlCards').innerHTML = LEVELS.map(l => '<div class="lvl"><h4>' + l.name + '</h4><p>' + (l.desc || '') + '</p></div>').join('');
+  $('rules').textContent = Exam.rulesText();
+  if (META.askStudentInfo === false) document.querySelectorAll('.fg').forEach(f => { f.style.display = 'none'; f.querySelector('input').required = false; });
+}
+$('form').onsubmit = (e) => e.preventDefault();
+$('btnStart').onclick = () => { P.name = $('stName').value.trim(); P.cls = $('stClass').value.trim(); begin(); };
+$('btnReplay').onclick = begin; $('btnHome').onclick = $('btnHome2').onclick = goHome;
+$('btnPrev').onclick = () => Exam.go(Exam.S.cur - 1);
+$('btnSkip').onclick = () => { const r = Exam.skipOrNext(); if (r === 'none') Exam.toast('You answered every question – press Submit (Nộp bài).'); else if (r === 'self') Exam.toast('This is your only unanswered question.'); };
+$('btnSubmit').onclick = () => Exam.submit();
+$('pw5050').onclick = () => { if (Exam.use5050()) Sound.tone(850, 'sine', .1, .15); };
+$('pwTime').onclick = () => { if (Exam.addTime()) { Sound.tone(950, 'triangle', .15, .15); Exam.toast('⏳ +2 minutes'); hud(); } };
+$('pw2x').onclick = () => { if (Exam.use2x()) Exam.toast('⚡ 2X points for this question'); };
+$('btnAudio').onclick = () => { const m = Sound.toggle('beat'); $('aIcon').textContent = m ? '🔇' : '🔊'; $('aText').textContent = m ? 'SOUND: OFF' : 'SOUND: ON'; setBgm(!m && !!Sound.timer); };
+window.addEventListener('keydown', (e) => {
+  if (!$('screenGame').classList.contains('active') || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase(), i = ['1', '2', '3', '4'].includes(k) ? +k - 1 : ['a', 'b', 'c', 'd'].indexOf(k);
+  if (i > -1 && Exam.opts()[i]) Exam.pick(i); else if (e.key === 'ArrowLeft') Exam.go(Exam.S.cur - 1); else if (e.key === 'ArrowRight') Exam.go(Exam.S.cur + 1);
+});
+initStatic();
+</script>
+</body>
+</html>
